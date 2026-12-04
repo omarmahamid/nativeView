@@ -1,9 +1,11 @@
 import AppKit
+import MarketCore
 import SwiftUI
 
 final class AppDelegate: NSObject, NSApplicationDelegate {
     func applicationWillFinishLaunching(_ notification: Notification) {
         NSApp.setActivationPolicy(.regular)
+        AppearanceMode.saved.apply()
     }
 
     func applicationDidFinishLaunching(_ notification: Notification) {

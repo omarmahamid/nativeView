@@ -63,6 +63,10 @@ The **Indicators** menu sits between them. See [Indicators](../charts/indicators
 
 Tickwise remembers your chart style and your indicators between launches.
 
+## Light or dark
+
+Tickwise follows your Mac's light or dark setting. To choose one yourself, click the half-filled circle in the toolbar and pick **Light** or **Dark**. The same choice is in **Tickwise > Settings**. Pick **System** to follow your Mac again.
+
 ## Next steps
 
 - Learn the parts of the chart in [Reading the chart](../charts/reading-the-chart.md).

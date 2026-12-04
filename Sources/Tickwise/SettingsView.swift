@@ -12,6 +12,11 @@ struct SettingsView: View {
     var body: some View {
         Form {
             Section {
+                AppearancePicker().pickerStyle(.segmented)
+            } footer: {
+                Text("System follows your Mac's light or dark setting.")
+            }
+            Section {
                 TextField("Key ID", text: $keyID)
                 SecureField("Secret", text: $secret)
                 HStack {
@@ -66,7 +71,7 @@ struct SettingsView: View {
             }
         }
         .formStyle(.grouped)
-        .frame(width: 560, height: 600)
+        .frame(width: 560, height: 680)
     }
 
     private func save() {

@@ -20,6 +20,14 @@ struct ContentView: View {
             .inspector(isPresented: inspectorPresented) { InspectorContent() }
             .toolbar {
                 ToolbarItem {
+                    Menu {
+                        AppearancePicker().pickerStyle(.inline)
+                    } label: {
+                        Label("Appearance", systemImage: "circle.lefthalf.filled")
+                    }
+                    .help("Switch between light and dark")
+                }
+                ToolbarItem {
                     Button { model.toggleInspector(.alerts) } label: { Label("Alerts", systemImage: model.inspector == .alerts ? "bell.fill" : "bell") }
                         .help("Show or hide price alerts")
                 }

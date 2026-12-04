@@ -6,6 +6,13 @@ import MarketTools
 
 enum GuideChecks {
     static let all: [Check] = [
+        Check(name: "Appearance setting reads light and dark, and falls back to System for a missing or unknown value") {
+            try expectEqual(AppearanceMode(stored: "dark"), .dark)
+            try expectEqual(AppearanceMode(stored: "light"), .light)
+            try expectEqual(AppearanceMode(stored: nil), .system)
+            try expectEqual(AppearanceMode(stored: "sepia"), .system)
+            try expectEqual(AppearanceMode.allCases.map(\.title), ["System", "Light", "Dark"])
+        },
         Check(name: "Workspace guide sets chat behaviour: reply to what was asked, small talk stays small, tools first, files as fallback") {
             let guide = AgentWorkspace.guide
             for expected in ["chatting inside Tickwise", "what was actually asked", "small talk", "what the user wants to look at", "Never start an analysis nobody asked for", "Do not read files or call tools unless", "fallback", "concise", "not investment advice"] {
