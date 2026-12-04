@@ -1,7 +1,8 @@
 import Foundation
+import MarketCore
 
 enum AgentSettings {
-    static let commandKey = "agentCommand"
+    static let commandKey = PreferenceKeys.agentCommand
     static let defaultCommand = "npx -y @agentclientprotocol/claude-agent-acp"
 
     static var command: String {

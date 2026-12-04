@@ -97,7 +97,7 @@ enum StateChecks {
             try expectEqual(backoff.delay(afterFailures: 500), 30)
         },
         Check(name: "Keychain credentials save, load, overwrite and delete") {
-            let store = KeychainCredentialStore(service: "com.nativeview.check.\(UUID().uuidString)")
+            let store = KeychainCredentialStore(service: "com.tickwise.check.\(UUID().uuidString)")
             defer { try? store.delete() }
             try expect(store.load() == nil, "empty at start")
             try store.save(AlpacaCredentials(keyID: "id1", secret: "s1"))

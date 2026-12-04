@@ -35,7 +35,7 @@ Claude lists your watchlist with `get_watchlist`, then checks each symbol with `
 
 !!! tip
 
-    nativeView has the intervals 1m, 5m, 15m, 1h and 1d. If you ask for another one, such as 4 hours, Claude has to build it from hourly candles. Say "hourly" or "daily" for the fastest answer.
+    Tickwise has the intervals 1m, 5m, 15m, 1h and 1d. If you ask for another one, such as 4 hours, Claude has to build it from hourly candles. Say "hourly" or "daily" for the fastest answer.
 
 Claude fetches candles for each symbol with `get_bars`. The symbols do not have to be on your watchlist.
 
@@ -55,7 +55,7 @@ Questions about how an indicator works need no data. Claude answers them right a
 - "Set alerts 3% above and below the current ETH price."
 - "Which alerts do I have? Delete the ones that already fired."
 
-Claude creates alerts with `create_alert` and removes them with `delete_alert`. It asks before it does, unless your permission mode says otherwise. Alerts fire only while nativeView is open. See [Alerts](../charts/alerts.md).
+Claude creates alerts with `create_alert` and removes them with `delete_alert`. It asks before it does, unless your permission mode says otherwise. Alerts fire only while Tickwise is open. See [Alerts](../charts/alerts.md).
 
 ## Change the chart
 

@@ -15,12 +15,12 @@ final class AppDelegate: NSObject, NSApplicationDelegate {
     }
 }
 
-struct NativeViewApp: App {
+struct TickwiseApp: App {
     @NSApplicationDelegateAdaptor(AppDelegate.self) private var delegate
     @State private var model = AppModel()
 
     var body: some Scene {
-        WindowGroup("nativeView") {
+        WindowGroup("Tickwise") {
             ContentView()
                 .environment(model)
                 .frame(minWidth: 960, minHeight: 600)

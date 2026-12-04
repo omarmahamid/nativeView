@@ -1,6 +1,6 @@
 # What Claude can do
 
-nativeView gives Claude nine tools. Each tool is one action in the app, such as reading your watchlist or setting an alert. Claude decides when a question needs one, and you see every call as a line in the conversation.
+Tickwise gives Claude nine tools. Each tool is one action in the app, such as reading your watchlist or setting an alert. Claude decides when a question needs one, and you see every call as a line in the conversation.
 
 !!! note "Not investment advice"
 
@@ -21,7 +21,7 @@ These tools only read. They never change anything in the app.
 
 ## Change the app
 
-These tools change what you see or which alerts you have. nativeView tells Claude to use them only when you ask.
+These tools change what you see or which alerts you have. Tickwise tells Claude to use them only when you ask.
 
 | When you ask something like | Claude uses | What happens |
 |---|---|---|
@@ -29,7 +29,7 @@ These tools change what you see or which alerts you have. nativeView tells Claud
 | "Alert me if BTC goes above 70,000." | `create_alert` | A new above or below alert appears on the chart and in the Alerts panel. The symbol must be on your watchlist. Claude can add it first with `show_chart`. |
 | "Delete my old NVDA alert." | `delete_alert` | The alert is removed. Claude finds it with `list_alerts` first. |
 
-An alert that Claude creates is an ordinary alert. It fires only while nativeView is open, like any other. See [Alerts](../charts/alerts.md).
+An alert that Claude creates is an ordinary alert. It fires only while Tickwise is open, like any other. See [Alerts](../charts/alerts.md).
 
 ## Claude asks before it acts
 
@@ -59,11 +59,11 @@ Every tool call shows as one line, with a check mark when it worked and a cross 
 
 ## Claude Code's own tools
 
-Claude Code also has tools of its own, such as reading files, running commands on your Mac and fetching web pages. Claude may use them, for example to work through a long list of candles. They follow the same permission rules. nativeView keeps a working folder for Claude with a copy of your watchlist prices and the chart on screen, which Claude can read when the nativeView tools are not available.
+Claude Code also has tools of its own, such as reading files, running commands on your Mac and fetching web pages. Claude may use them, for example to work through a long list of candles. They follow the same permission rules. Tickwise keeps a working folder for Claude with a copy of your watchlist prices and the chart on screen, which Claude can read when the Tickwise tools are not available.
 
 ## When the tools are not available
 
-The tools read from the running app. If nativeView is not open, every tool answers "nativeView is not running. Open the app and try again." This matters only when you use the tools from Claude Code in Terminal. See [Use nativeView from the terminal](terminal.md).
+The tools read from the running app. If Tickwise is not open, every tool answers "Tickwise is not running. Open the app and try again." This matters only when you use the tools from Claude Code in Terminal. See [Use Tickwise from the terminal](terminal.md).
 
 US stock data needs your Alpaca key. Without it, the tools tell Claude the key is missing, and Claude can tell you.
 

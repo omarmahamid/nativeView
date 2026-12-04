@@ -13,7 +13,7 @@ enum ToolWiringChecks {
         },
         Check(name: "Agent guide template mentions the tools, replaces the phase 1 template and keeps user edits") {
             try expect(AgentWorkspace.phaseTwoGuide.hasPrefix(AgentWorkspace.phaseOneGuide), "the phase 2 guide extends the phase 1 guide")
-            for expected in ["nativeview", "get_bars", "preferred way", "show_chart", "create_alert", "delete_alert", "bb_upper", "bb_mid", "bb_lower", "macd", "macd_signal", "macd_hist"] {
+            for expected in ["tickwise", "get_bars", "preferred way", "show_chart", "create_alert", "delete_alert", "bb_upper", "bb_mid", "bb_lower", "macd", "macd_signal", "macd_hist"] {
                 try expect(AgentWorkspace.guide.contains(expected), "guide mentions \(expected)")
             }
             let root = try temporaryDirectory()
@@ -49,7 +49,7 @@ enum ToolWiringChecks {
         Check(name: "Agent session passes mcpServers to session/new and shows the launch notice, also after a new session") {
             let workspace = try temporaryDirectory()
             defer { try? FileManager.default.removeItem(at: workspace) }
-            let server = McpServerConfig(name: "nativeview", command: "/opt/app/nativeview-mcp", env: [EnvVariable(name: "NATIVEVIEW_SOCKET", value: "/tmp/nv.sock")])
+            let server = McpServerConfig(name: "tickwise", command: "/opt/app/tickwise-mcp", env: [EnvVariable(name: "TICKWISE_SOCKET", value: "/tmp/nv.sock")])
             let session = await AgentSession()
             await session.start(command: AgentSessionChecks.command("happy"), workspace: workspace, mcpServers: [server], notice: "tools are unavailable")
             let ready = await AgentSessionChecks.phase(session) { $0 == .ready }
@@ -64,7 +64,7 @@ enum ToolWiringChecks {
             let done = await AgentSessionChecks.phase(session) { $0 == .ready }
             try confirm(done, "turn finished")
             let text = await AgentSessionChecks.agentText(session)
-            try confirm(text.contains("MCP servers: nativeview /opt/app/nativeview-mcp NATIVEVIEW_SOCKET=/tmp/nv.sock"), "agent saw the server: \(text)")
+            try confirm(text.contains("MCP servers: tickwise /opt/app/tickwise-mcp TICKWISE_SOCKET=/tmp/nv.sock"), "agent saw the server: \(text)")
             await session.newSession()
             let again = await AgentSessionChecks.phase(session) { $0 == .ready }
             try confirm(again, "ready again")

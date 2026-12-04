@@ -10,7 +10,7 @@ public struct KeychainCredentialStore: Sendable {
     private let service: String
     private let account = "alpaca"
 
-    public init(service: String = "com.nativeview.alpaca") {
+    public init(service: String = "com.tickwise.alpaca") {
         self.service = service
     }
 

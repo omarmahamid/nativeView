@@ -1,9 +1,10 @@
 import AgentClient
 import Foundation
+import MarketCore
 
 enum AgentPreferences {
-    private static let choicesKey = "agentChoices"
-    private static let sessionsKey = "agentLastSessions"
+    private static let choicesKey = PreferenceKeys.agentChoices
+    private static let sessionsKey = PreferenceKeys.agentLastSessions
 
     static func remembered() -> RememberedChoices {
         guard let data = UserDefaults.standard.data(forKey: choicesKey) else { return RememberedChoices() }

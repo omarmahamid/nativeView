@@ -5,7 +5,7 @@ struct McpServer: Sendable {
     let client: ToolSocketClient
 
     static let supportedVersions = ["2025-06-18", "2025-03-26", "2024-11-05"]
-    static let instructions = "nativeview exposes live market data from the running nativeView macOS app: quotes, candles and indicators for any Coinbase or US equity symbol, the chart on screen, and price alerts. Data comes from the app's own feeds, so nativeView must be open. Read tools are safe to call freely. show_chart, create_alert and delete_alert change the app, so use them only when the user asks."
+    static let instructions = "tickwise exposes live market data from the running Tickwise macOS app: quotes, candles and indicators for any Coinbase or US equity symbol, the chart on screen, and price alerts. Data comes from the app's own feeds, so Tickwise must be open. Read tools are safe to call freely. show_chart, create_alert and delete_alert change the app, so use them only when the user asks."
 
     func reply(toLine line: Data) async -> ToolJSON? {
         guard let message = try? ToolJSON(parsing: line) else { return Rpc.failure(id: .null, .parseError, "Parse error") }
@@ -28,7 +28,7 @@ struct McpServer: Sendable {
         return [
             "protocolVersion": .string(version),
             "capabilities": ["tools": [:]],
-            "serverInfo": ["name": "nativeview", "version": "0.1.0"],
+            "serverInfo": ["name": "tickwise", "version": "0.1.0"],
             "instructions": .string(Self.instructions),
         ]
     }

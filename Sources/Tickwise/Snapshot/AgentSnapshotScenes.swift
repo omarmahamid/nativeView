@@ -46,7 +46,7 @@ enum AgentSnapshotScenes {
             AgentSnapshotFixtures.apply([
                 #"{"sessionUpdate":"tool_call","toolCallId":"r1","name":"Read","title":"Read charts/US_AAPL_1d.csv (1 - 30)","kind":"read","status":"pending"}"#,
                 #"{"sessionUpdate":"tool_call_update","toolCallId":"r1","status":"completed"}"#,
-                #"{"sessionUpdate":"tool_call","toolCallId":"m1","name":"mcp__nativeview__get_bars","title":"nativeview get_bars","kind":"other","status":"pending","rawInput":{"symbol":"US:AAPL","interval":"1d","limit":14}}"#,
+                #"{"sessionUpdate":"tool_call","toolCallId":"m1","name":"mcp__tickwise__get_bars","title":"tickwise get_bars","kind":"other","status":"pending","rawInput":{"symbol":"US:AAPL","interval":"1d","limit":14}}"#,
                 #"{"sessionUpdate":"tool_call_update","toolCallId":"m1","status":"completed"}"#,
                 bashCall,
                 #"{"sessionUpdate":"tool_call_update","toolCallId":"b1","status":"completed","content":[{"type":"content","content":{"type":"text","text":"\#(bashOutput.replacingOccurrences(of: "\n", with: "\\n"))"}}]}"#,

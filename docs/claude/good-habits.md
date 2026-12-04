@@ -4,17 +4,17 @@ Claude is useful when you know what it sees, what it costs and where it can go w
 
 ## Claude is a discussion partner, not an adviser
 
-Claude can read a chart, explain an indicator and check a level faster than you can scroll. It does not know where the market goes next, and it can be confidently wrong. nativeView tells Claude that its analysis is discussion and not investment advice, and good answers end with that reminder.
+Claude can read a chart, explain an indicator and check a level faster than you can scroll. It does not know where the market goes next, and it can be confidently wrong. Tickwise tells Claude that its analysis is discussion and not investment advice, and good answers end with that reminder.
 
 Use Claude to test your own thinking. Ask it for the case against your idea, not only the case for it.
 
 !!! note "Not investment advice"
 
-    Nothing Claude says in nativeView is investment advice. You make your own decisions and carry their risk.
+    Nothing Claude says in Tickwise is investment advice. You make your own decisions and carry their risk.
 
 ## Check the data
 
-nativeView uses free data feeds, and each one covers a single venue.
+Tickwise uses free data feeds, and each one covers a single venue.
 
 - Crypto prices come from Coinbase only.
 - US stock prices come from IEX through Alpaca only, a small share of all US trading.
@@ -26,14 +26,14 @@ When a number matters, look at it on the chart yourself, or ask Claude to fetch 
 
 - **What you type.** Your message carries only your own words.
 - **The chart, when you attach it.** Only for the one message where **Chart** is on, or when you use **Analyze this chart**.
-- **Tool results.** Whatever Claude fetches from nativeView while it answers. Each fetch shows as a line in the conversation.
-- **A working folder.** nativeView keeps a folder for Claude with your watchlist prices and the chart on screen. It refreshes the folder each time you send a message. Claude reads it only when it needs to.
+- **Tool results.** Whatever Claude fetches from Tickwise while it answers. Each fetch shows as a line in the conversation.
+- **A working folder.** Tickwise keeps a folder for Claude with your watchlist prices and the chart on screen. It refreshes the folder each time you send a message. Claude reads it only when it needs to.
 
 Claude does not see your screen, your Alpaca key, or anything else on your Mac unless it runs one of Claude Code's own tools to look, and those follow your permission mode.
 
 ## Know what it costs
 
-Every message uses your own Claude plan. nativeView adds no charge and does not see your bill.
+Every message uses your own Claude plan. Tickwise adds no charge and does not see your bill.
 
 - On a subscription, long conversations and big scans use more of your usage limit.
 - On an API account, you pay for what you use. The status line shows a cost when Claude Code reports one.
@@ -52,6 +52,6 @@ See [Permission modes](models-modes-sessions.md#permission-modes).
 
 ## Remember the app limits
 
-- Alerts that Claude sets fire only while nativeView is open.
+- Alerts that Claude sets fire only while Tickwise is open.
 - Claude can fetch up to 300 candles per request, and only for the intervals 1m, 5m, 15m, 1h and 1d.
-- Claude cannot place orders. nativeView has no connection to a broker.
+- Claude cannot place orders. Tickwise has no connection to a broker.

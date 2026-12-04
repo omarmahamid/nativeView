@@ -90,7 +90,7 @@ enum ToolSocketChecks {
         Check(name: "Socket client reports not running for a missing or stale socket and a timeout for a stuck host") {
             let missing = shortSocketPath()
             let gone = await ToolSocketClient(path: missing).call(request("get_watchlist"))
-            try expectEqual(gone, .error("nativeView is not running. Open the app and try again."))
+            try expectEqual(gone, .error("Tickwise is not running. Open the app and try again."))
             let stale = shortSocketPath()
             try leaveStaleSocket(at: stale)
             defer { try? FileManager.default.removeItem(atPath: stale) }
@@ -145,11 +145,11 @@ enum ToolSocketChecks {
                 try expect("\(error)".contains("too long"), "\(error)")
             }
         },
-        Check(name: "Socket path honours NATIVEVIEW_SOCKET and defaults under Application Support") {
-            try expectEqual(ToolSocketPath.resolved(environment: ["NATIVEVIEW_SOCKET": "/tmp/custom.sock"]), "/tmp/custom.sock")
-            for environment in [[:], ["NATIVEVIEW_SOCKET": ""]] {
+        Check(name: "Socket path honours TICKWISE_SOCKET and defaults under Application Support") {
+            try expectEqual(ToolSocketPath.resolved(environment: ["TICKWISE_SOCKET": "/tmp/custom.sock"]), "/tmp/custom.sock")
+            for environment in [[:], ["TICKWISE_SOCKET": ""]] {
                 let resolved = ToolSocketPath.resolved(environment: environment)
-                try expect(resolved.hasSuffix("/nativeView/tools.sock"), resolved)
+                try expect(resolved.hasSuffix("/Tickwise/tools.sock"), resolved)
                 try expectEqual(resolved, ToolSocketPath.standard)
             }
         },

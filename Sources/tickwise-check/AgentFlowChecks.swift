@@ -100,7 +100,7 @@ enum AgentFlowChecks {
             let received = try await AgentControlChecks.echoed(session, turn: 0)
             try expectEqual(received, [.text("whats up ?")])
             let raw = await AgentControlChecks.agentTexts(session)[0]
-            for banned in ["resource", "Chart:", ".csv", "nativeview://"] {
+            for banned in ["resource", "Chart:", ".csv", "tickwise://"] {
                 try confirm(!raw.contains(banned), "the prompt must not mention \(banned): \(raw)")
             }
             try await AgentControlChecks.stop(session)

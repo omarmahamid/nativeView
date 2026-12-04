@@ -30,7 +30,7 @@ final class AppModel: RouterSink {
     var inspector = InspectorPanel.none
 
     @ObservationIgnored private let feeds: [Venue: any MarketFeed]
-    @ObservationIgnored private let keychain = KeychainCredentialStore()
+    @ObservationIgnored private let keychain = CredentialVault.standard
     @ObservationIgnored private let watchlistFile: JSONFile<[Symbol]>
     @ObservationIgnored private let alertsFile: JSONFile<[AlertRule]>
     @ObservationIgnored private var router: FeedRouter?

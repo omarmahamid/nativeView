@@ -2,7 +2,7 @@ import Darwin
 import Foundation
 
 public struct ToolSocketClient: Sendable {
-    public static let notRunningText = "nativeView is not running. Open the app and try again."
+    public static let notRunningText = "Tickwise is not running. Open the app and try again."
 
     private let path: String
     private let timeout: TimeInterval
@@ -30,14 +30,14 @@ public struct ToolSocketClient: Sendable {
         }
         defer { close(descriptor) }
         guard let line = try? request.line(), UnixSocket.write(line, to: descriptor) else {
-            return .error("Could not send the request to nativeView.")
+            return .error("Could not send the request to Tickwise.")
         }
         let deadline = Date().addingTimeInterval(timeout)
         var reader = LineReader(descriptor: descriptor)
         guard let reply = reader.nextLine(keepWaiting: { Date() < deadline }) else {
-            return .error(Date() >= deadline ? "nativeView did not answer within \(Int(timeout)) seconds." : "nativeView closed the connection without answering.")
+            return .error(Date() >= deadline ? "Tickwise did not answer within \(Int(timeout)) seconds." : "Tickwise closed the connection without answering.")
         }
-        return (try? ToolResponse(line: reply)) ?? .error("nativeView sent an unreadable answer.")
+        return (try? ToolResponse(line: reply)) ?? .error("Tickwise sent an unreadable answer.")
     }
 
     private static func text(for failure: ToolSocketError) -> String {

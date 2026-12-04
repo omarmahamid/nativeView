@@ -2,7 +2,7 @@ import Foundation
 import MarketCore
 
 public enum ToolSocketPath {
-    public static let environmentKey = "NATIVEVIEW_SOCKET"
+    public static let environmentKey = "TICKWISE_SOCKET"
 
     public static var standard: String {
         AppDirectories.support().appendingPathComponent("tools.sock").path

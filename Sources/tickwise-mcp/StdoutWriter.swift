@@ -14,5 +14,5 @@ final class StdoutWriter: Sendable {
 }
 
 func log(_ text: String) {
-    FileHandle.standardError.write(Data("nativeview-mcp: \(text)\n".utf8))
+    FileHandle.standardError.write(Data("tickwise-mcp: \(text)\n".utf8))
 }

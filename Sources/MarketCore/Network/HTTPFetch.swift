@@ -1,7 +1,7 @@
 import Foundation
 
 enum HTTPFetch {
-    static let userAgent = "nativeView/0.1"
+    static let userAgent = "Tickwise/0.1"
 
     static func request(_ url: URL, headers: [String: String] = [:]) -> URLRequest {
         var request = URLRequest(url: url)

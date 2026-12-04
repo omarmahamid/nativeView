@@ -1,10 +1,10 @@
-site_name: nativeView
+site_name: Tickwise
 site_description: A native Mac charting app for crypto and US stocks, with Claude built in.
-site_url: https://omarmahamid.github.io/nativeView/
-repo_url: https://github.com/omarmahamid/nativeView
-repo_name: omarmahamid/nativeView
+site_url: https://omarmahamid.github.io/tickwise/
+repo_url: https://github.com/omarmahamid/tickwise
+repo_name: omarmahamid/tickwise
 edit_uri: ""
-copyright: nativeView is an independent project. It is not affiliated with or endorsed by Anthropic, Coinbase or Alpaca. Nothing on this site is investment advice.
+copyright: Tickwise is an independent project. It is not affiliated with or endorsed by Anthropic, Coinbase or Alpaca. Nothing on this site is investment advice.
 
 theme:
   name: material
@@ -85,11 +85,11 @@ nav:
       - Indicators: charts/indicators.md
       - Alerts: charts/alerts.md
   - Claude:
-      - Meet Claude in nativeView: claude/meet-claude.md
+      - Meet Claude in Tickwise: claude/meet-claude.md
       - What Claude can do: claude/what-claude-can-do.md
       - Prompt ideas: claude/prompt-ideas.md
       - Models, modes and sessions: claude/models-modes-sessions.md
-      - Use nativeView from the terminal: claude/terminal.md
+      - Use Tickwise from the terminal: claude/terminal.md
       - Good habits and limits: claude/good-habits.md
   - Your data: privacy.md
   - Under the hood:

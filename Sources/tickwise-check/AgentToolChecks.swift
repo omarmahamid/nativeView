@@ -36,9 +36,9 @@ enum AgentToolChecks {
             try expectEqual(blankDescription.summary, ToolSummary(word: "Fetch", detail: "https://x.test"))
         },
         Check(name: "MCP tool rows show the tool name and its arguments") {
-            let mcp = try item(#"{"sessionUpdate":"tool_call","toolCallId":"c","name":"mcp__nativeview__get_bars","title":"nativeview get_bars","kind":"other","rawInput":{"symbol":"US:AAPL","interval":"1d","limit":30}}"#)
+            let mcp = try item(#"{"sessionUpdate":"tool_call","toolCallId":"c","name":"mcp__tickwise__get_bars","title":"tickwise get_bars","kind":"other","rawInput":{"symbol":"US:AAPL","interval":"1d","limit":30}}"#)
             try expectEqual(mcp.summary, ToolSummary(word: "get_bars", detail: "interval 1d, limit 30, symbol US:AAPL"))
-            let viaMeta = try item(#"{"sessionUpdate":"tool_call","toolCallId":"c2","_meta":{"claudeCode":{"toolName":"mcp__nativeview__get_quote"}},"title":"get_quote","kind":"other"}"#)
+            let viaMeta = try item(#"{"sessionUpdate":"tool_call","toolCallId":"c2","_meta":{"claudeCode":{"toolName":"mcp__tickwise__get_quote"}},"title":"get_quote","kind":"other"}"#)
             try expectEqual(viaMeta.summary, ToolSummary(word: "get_quote", detail: "get_quote"))
             let patched = try item(#"{"sessionUpdate":"tool_call","toolCallId":"c3","title":"x","kind":"other"}"#, #"{"sessionUpdate":"tool_call_update","toolCallId":"c3","name":"Task","title":"Explore the repo"}"#)
             try expectEqual(patched.summary, ToolSummary(word: "Task", detail: "Explore the repo"))

@@ -86,7 +86,7 @@ enum ToolFormat {
     }
 
     static func created(_ rule: AlertRule) -> String {
-        "Created alert \(rule.id.uuidString): \(rule.symbol.id) \(rule.direction.rawValue) \(ExportNumber.text(rule.price)). It is armed and fires once while nativeView is running."
+        "Created alert \(rule.id.uuidString): \(rule.symbol.id) \(rule.direction.rawValue) \(ExportNumber.text(rule.price)). It is armed and fires once while Tickwise is running."
     }
 
     static func deleted(_ rule: AlertRule) -> String {

@@ -26,7 +26,7 @@ enum McpChecks {
     }
 
     static let all: [Check] = [
-        Check(name: "nativeview-mcp initialize negotiates the protocol version and advertises tools") {
+        Check(name: "tickwise-mcp initialize negotiates the protocol version and advertises tools") {
             try await withServedProcess { process, _ in
                 for version in ["2025-06-18", "2025-03-26", "2024-11-05"] {
                     let reply = try await process.request("initialize", ["protocolVersion": .string(version), "capabilities": [:], "clientInfo": ["name": "check", "version": "0"]])
@@ -38,16 +38,16 @@ enum McpChecks {
                 }
                 let reply = try await process.request("initialize", ["protocolVersion": "2025-06-18"], id: "init-1")
                 let result = try require(reply["result"], "result")
-                try expectEqual(result["serverInfo"]?["name"], "nativeview")
+                try expectEqual(result["serverInfo"]?["name"], "tickwise")
                 try expectEqual(result["serverInfo"]?["version"], "0.1.0")
                 try expectEqual(result["capabilities"]?["tools"], [:])
                 let instructions = try require(result["instructions"]?.stringValue, "instructions")
-                try expect(instructions.contains("nativeView") && instructions.contains("live market data"), instructions)
+                try expect(instructions.contains("Tickwise") && instructions.contains("live market data"), instructions)
                 let pong = try await process.request("ping", id: 9)
                 try expectEqual(pong["result"], [:])
             }
         },
-        Check(name: "nativeview-mcp tools/list returns all nine tools with schemas and read-only hints") {
+        Check(name: "tickwise-mcp tools/list returns all nine tools with schemas and read-only hints") {
             try await withServedProcess { process, _ in
                 let reply = try await process.request("tools/list")
                 guard case .array(let tools)? = reply["result"]?["tools"] else { throw CheckFailure(description: "tools array in \(reply)") }
@@ -68,7 +68,7 @@ enum McpChecks {
                 try expectEqual(Set(write), ["show_chart", "create_alert", "delete_alert"])
             }
         },
-        Check(name: "nativeview-mcp tools/call serves every tool through the socket and reports failures as isError") {
+        Check(name: "tickwise-mcp tools/call serves every tool through the socket and reports failures as isError") {
             try await withServedProcess { process, host in
                 for (index, spec) in ToolRegistry.all.enumerated() {
                     let sample = try require(ToolSamples.all[spec.name], "sample")
@@ -96,7 +96,7 @@ enum McpChecks {
                 try expect(!removed.isError && removed.text.contains("Deleted alert \(id)"), "\(removed)")
             }
         },
-        Check(name: "nativeview-mcp protocol faults: parse error, bad request, unknown method, no reply to notifications") {
+        Check(name: "tickwise-mcp protocol faults: parse error, bad request, unknown method, no reply to notifications") {
             try await withServedProcess { process, _ in
                 process.sendRaw("{this is not json")
                 let parse = try await process.nextReply()
@@ -119,11 +119,11 @@ enum McpChecks {
                 try expectEqual(process.stdoutLines.count, 5)
             }
         },
-        Check(name: "nativeview-mcp returns the not-running error when no socket server is listening") {
+        Check(name: "tickwise-mcp returns the not-running error when no socket server is listening") {
             let process = try McpProcess(socketPath: shortSocketPath())
             defer { process.kill() }
             let first = try await process.callTool("get_watchlist")
-            try expectEqual(first.text, "nativeView is not running. Open the app and try again.")
+            try expectEqual(first.text, "Tickwise is not running. Open the app and try again.")
             try expect(first.isError, "isError on not running")
             let second = try await process.callTool("show_chart", ["symbol": "COINBASE:BTC-USD"], id: 2)
             try expect(second.isError && second.text == ToolSocketClient.notRunningText, "\(second)")
@@ -132,7 +132,7 @@ enum McpChecks {
             let status = await process.finish()
             try expectEqual(status, 0)
             try expect(process.stdoutLines.allSatisfy(isJSONRPCLine), "stdout was pure JSON-RPC")
-            try expect(process.stderrText.contains("nativeview-mcp:"), "diagnostics go to stderr")
+            try expect(process.stderrText.contains("tickwise-mcp:"), "diagnostics go to stderr")
         },
     ]
 }

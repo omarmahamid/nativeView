@@ -11,12 +11,12 @@ final class McpProcess: @unchecked Sendable {
 
     static var binary: URL {
         let checker = URL(fileURLWithPath: Bundle.main.executablePath ?? CommandLine.arguments[0])
-        return checker.deletingLastPathComponent().appendingPathComponent("nativeview-mcp")
+        return checker.deletingLastPathComponent().appendingPathComponent("tickwise-mcp")
     }
 
     init(socketPath: String) throws {
         guard FileManager.default.isExecutableFile(atPath: Self.binary.path) else {
-            throw CheckFailure(description: "nativeview-mcp not found next to the checker at \(Self.binary.path). Run swift build first.")
+            throw CheckFailure(description: "tickwise-mcp not found next to the checker at \(Self.binary.path). Run swift build first.")
         }
         process.executableURL = Self.binary
         process.environment = ProcessInfo.processInfo.environment.merging([ToolSocketPath.environmentKey: socketPath]) { _, new in new }

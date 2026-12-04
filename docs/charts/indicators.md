@@ -1,6 +1,6 @@
 # Indicators
 
-nativeView has seven indicators. This page explains what each one shows, how traders commonly read it, and where it misleads.
+Tickwise has seven indicators. This page explains what each one shows, how traders commonly read it, and where it misleads.
 
 !!! note "Not investment advice"
 
@@ -13,7 +13,7 @@ Open the **Indicators** menu above the chart and click an indicator to turn it o
 - **Overlays** draw on the price chart: EMA 20, EMA 50, VWAP and Bollinger Bands.
 - **Panes** get their own strip under the chart: Volume, RSI 14 and MACD.
 
-The first time you open nativeView, EMA 20 and Volume are on. nativeView remembers your choice between launches, and the same set applies to every symbol.
+The first time you open Tickwise, EMA 20 and Volume are on. Tickwise remembers your choice between launches, and the same set applies to every symbol.
 
 Each overlay and pane has a legend in its top left corner with the indicator's current value. When you hover over a candle, the legend shows the values at that candle instead.
 
@@ -50,7 +50,7 @@ An indicator needs a number of candles before it has a value. For example, EMA 5
 
 - On intraday charts, VWAP starts over at midnight UTC every day. For a US stock that falls between sessions. For crypto, it may not match your own idea of when the day starts.
 - On the **1d** chart VWAP does not reset. It averages every daily candle loaded.
-- VWAP uses the volume nativeView receives. For US stocks that is IEX volume only, so the line can differ from a VWAP on another platform.
+- VWAP uses the volume Tickwise receives. For US stocks that is IEX volume only, so the line can differ from a VWAP on another platform.
 
 <figure markdown="span">
   ![A five-minute Apple chart where the orange VWAP line ends at the end of one session and starts again at the next](../assets/screenshots/chart-stock-5m-light.png#only-light)
@@ -79,7 +79,7 @@ An indicator needs a number of candles before it has a value. For example, EMA 5
 - A price move on rising volume has more participation behind it than the same move on thin volume.
 - A volume spike often marks news, a breakout or a turning point.
 
-**Caution.** nativeView shows the volume of one venue. Crypto volume is Coinbase volume only. US stock volume is IEX volume only, a small share of the whole market. Compare bars with each other, not with volume figures from other sites.
+**Caution.** Tickwise shows the volume of one venue. Crypto volume is Coinbase volume only. US stock volume is IEX volume only, a small share of the whole market. Compare bars with each other, not with volume figures from other sites.
 
 ## RSI 14
 

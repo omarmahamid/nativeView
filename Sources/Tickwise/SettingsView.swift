@@ -62,7 +62,7 @@ struct SettingsView: View {
             } header: {
                 Text("Agent")
             } footer: {
-                Text("Run through your login shell when you press Start Claude in the Claude panel. It must speak the Agent Client Protocol over stdio. Takes effect on the next start. The Claude panel gets the nativeview MCP tools automatically. Run the command above once to give terminal Claude Code the same tools, with nativeView open.")
+                Text("Run through your login shell when you press Start Claude in the Claude panel. It must speak the Agent Client Protocol over stdio. Takes effect on the next start. The Claude panel gets the tickwise MCP tools automatically. Run the command above once to give terminal Claude Code the same tools, with Tickwise open.")
             }
         }
         .formStyle(.grouped)

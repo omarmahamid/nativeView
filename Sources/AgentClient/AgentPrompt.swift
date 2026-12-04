@@ -23,7 +23,7 @@ public enum AgentPrompt {
         var blocks: [ContentBlock] = [.text(text)]
         guard let attachment else { return blocks }
         if embeddedContext {
-            blocks.append(.resource(ResourceContents(uri: "nativeview://chart-summary/\(attachment.name)", text: attachment.summary, mimeType: "text/plain")))
+            blocks.append(.resource(ResourceContents(uri: "tickwise://chart-summary/\(attachment.name)", text: attachment.summary, mimeType: "text/plain")))
         } else {
             blocks.append(.text(attachment.summary))
         }

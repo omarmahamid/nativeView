@@ -10,7 +10,7 @@ extension AppModel: MarketToolHost {
         do {
             try server.start()
         } catch {
-            FileHandle.standardError.write(Data("nativeView: tool server did not start: \(error)\n".utf8))
+            FileHandle.standardError.write(Data("Tickwise: tool server did not start: \(error)\n".utf8))
             return
         }
         toolServer = server

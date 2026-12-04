@@ -1,5 +1,5 @@
 ---
-title: nativeView
+title: Tickwise
 hide:
   - navigation
   - toc
@@ -7,11 +7,11 @@ hide:
 
 <div class="nv-hero" markdown>
 
-# nativeView
+# Tickwise
 
 <p class="nv-pitch">A native Mac charting app for crypto and US stocks, with Claude in a panel next to your chart. Ask about what you see, and let Claude pull the numbers and set your alerts.</p>
 
-[Download for Mac](https://github.com/omarmahamid/nativeView/releases/latest/download/nativeView.dmg){ .md-button .md-button--primary }
+[Download for Mac](https://github.com/omarmahamid/tickwise/releases/latest/download/Tickwise.dmg){ .md-button .md-button--primary }
 [Get started](get-started/install.md){ .md-button }
 
 <p class="nv-requirements">macOS 14 or later on an Apple Silicon Mac</p>
@@ -19,7 +19,7 @@ hide:
 </div>
 
 <figure markdown="span">
-  ![The nativeView window with a watchlist of crypto and US stocks on the left and a live five-minute Bitcoin chart on the right](assets/screenshots/hero.png)
+  ![The Tickwise window with a watchlist of crypto and US stocks on the left and a live five-minute Bitcoin chart on the right](assets/screenshots/hero.png)
   <figcaption>The real app on a live Bitcoin chart. Crypto and US stocks share one watchlist.</figcaption>
 </figure>
 
@@ -57,7 +57,7 @@ hide:
 
     Chat with Claude in a side panel. Attach the chart when you want a second opinion on it, or ask it to analyze the chart in one click.
 
-    [:octicons-arrow-right-24: Meet Claude in nativeView](claude/meet-claude.md)
+    [:octicons-arrow-right-24: Meet Claude in Tickwise](claude/meet-claude.md)
 
 -   :material-tools:{ .lg .middle } __Claude can use the app__
 
@@ -79,13 +79,13 @@ hide:
 
 ## Ask Claude about your chart
 
-Open the Claude panel with the sparkles button and talk to it the way you would talk to a trading friend. Claude answers from the data in nativeView. It reads quotes, candles and indicators through the app, so it does not need to guess a price.
+Open the Claude panel with the sparkles button and talk to it the way you would talk to a trading friend. Claude answers from the data in Tickwise. It reads quotes, candles and indicators through the app, so it does not need to guess a price.
 
 <div class="grid" markdown>
 
 <figure markdown="span">
-  ![A Claude reply in nativeView with a trend summary, support level and a list of things to check](assets/screenshots/claude-reply-light.png#only-light)
-  ![A Claude reply in nativeView with a trend summary, support level and a list of things to check](assets/screenshots/claude-reply-dark.png#only-dark)
+  ![A Claude reply in Tickwise with a trend summary, support level and a list of things to check](assets/screenshots/claude-reply-light.png#only-light)
+  ![A Claude reply in Tickwise with a trend summary, support level and a list of things to check](assets/screenshots/claude-reply-dark.png#only-dark)
   <figcaption>Replies come back as short, formatted notes. This sample reply is drawn from fixed text, not a live market.</figcaption>
 </figure>
 
@@ -109,13 +109,13 @@ Some things you can type:
 
 - A Mac with Apple Silicon and macOS 14 or later.
 - Nothing else for crypto. Prices come from Coinbase with no account or key.
-- A free Alpaca API key for US stocks. You enter it once in Settings, and nativeView keeps it in your macOS Keychain. See [Add US stocks](get-started/us-stocks.md).
-- For the Claude panel, Claude Code and Node.js installed on your Mac, and a Claude subscription or API account. See [Meet Claude in nativeView](claude/meet-claude.md).
+- A free Alpaca API key for US stocks. You enter it once in Settings, and Tickwise keeps it in your macOS Keychain. See [Add US stocks](get-started/us-stocks.md).
+- For the Claude panel, Claude Code and Node.js installed on your Mac, and a Claude subscription or API account. See [Meet Claude in Tickwise](claude/meet-claude.md).
 
 ## What it does not do
 
-nativeView is a charting app for one person on one Mac. It does not place orders or connect to a broker. It has no drawing tools, no multi-chart layouts, no log scale and no options data. It runs only on the Mac for now. Alerts fire only while the app is open.
+Tickwise is a charting app for one person on one Mac. It does not place orders or connect to a broker. It has no drawing tools, no multi-chart layouts, no log scale and no options data. It runs only on the Mac for now. Alerts fire only while the app is open.
 
 !!! note "Not investment advice"
 
-    nativeView and Claude help you look at prices and talk through what you see. Nothing in the app or on this site is investment advice. Free data feeds can be delayed, partial or wrong.
+    Tickwise and Claude help you look at prices and talk through what you see. Nothing in the app or on this site is investment advice. Free data feeds can be delayed, partial or wrong.

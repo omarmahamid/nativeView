@@ -8,15 +8,15 @@ Crypto works without any setup. US stocks and ETFs need a free API key from Alpa
 2. In your Alpaca dashboard, find the API keys section and generate a new key.
 3. Copy the **Key ID** and the **Secret**. Alpaca may show the secret only once, so copy it right away.
 
-nativeView uses the key only to read market data. It cannot place orders.
+Tickwise uses the key only to read market data. It cannot place orders.
 
-## Enter the key in nativeView
+## Enter the key in Tickwise
 
-1. Open **nativeView** > **Settings**, or press ++cmd+comma++.
+1. Open **Tickwise** > **Settings**, or press ++cmd+comma++.
 2. Under **Alpaca market data**, paste the key into **Key ID** and the secret into **Secret**.
 3. Click **Save to Keychain**.
 
-nativeView shows **Key saved** and reconnects your US symbols on its own. The **US Equities · Alpaca IEX** group in the watchlist turns **Live** within a few seconds.
+Tickwise shows **Key saved** and reconnects your US symbols on its own. The **US Equities · Alpaca IEX** group in the watchlist turns **Live** within a few seconds.
 
 The key is stored in your macOS Keychain, not in a file. It leaves your Mac only in requests to Alpaca. To remove it, open Settings and click **Clear**.
 

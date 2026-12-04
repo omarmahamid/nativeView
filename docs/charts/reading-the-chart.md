@@ -1,6 +1,6 @@
 # Reading the chart
 
-This page explains each part of the nativeView chart and how to move around in it.
+This page explains each part of the Tickwise chart and how to move around in it.
 
 <figure markdown="span">
   ![An hourly Ethereum chart with the crosshair over one candle, a price tag on the right axis, a time tag on the bottom axis, and the open, high, low and close of that candle in the line above the chart](../assets/screenshots/chart-crosshair-light.png#only-light)
@@ -62,9 +62,9 @@ You can zoom in to 20 candles, and out to every candle loaded. The price axis re
 
 ## History
 
-A chart opens with recent candles. When you scroll to the left edge, nativeView loads older candles, 300 at a time, up to 2,000 candles per chart.
+A chart opens with recent candles. When you scroll to the left edge, Tickwise loads older candles, 300 at a time, up to 2,000 candles per chart.
 
-nativeView keeps the candles it loads in a small database on your Mac. The next time you open the same chart, it appears at once from that copy and then updates from the live feed. If you are offline, the chart shows the saved candles with a note that they are cached.
+Tickwise keeps the candles it loads in a small database on your Mac. The next time you open the same chart, it appears at once from that copy and then updates from the live feed. If you are offline, the chart shows the saved candles with a note that they are cached.
 
 ## Line style
 

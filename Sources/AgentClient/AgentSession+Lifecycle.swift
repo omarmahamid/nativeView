@@ -77,10 +77,10 @@ extension AgentSession {
 
     func handshake(generation: Int, connection: AgentConnection, launch: Launch, resume: String?) async {
         do {
-            let hello = try await connection.request("initialize", InitializeParams(clientInfo: Implementation(name: "nativeView", version: "0.1.0")), as: InitializeResult.self)
+            let hello = try await connection.request("initialize", InitializeParams(clientInfo: Implementation(name: "Tickwise", version: "0.1.0")), as: InitializeResult.self)
             guard generation == self.generation else { return }
             guard hello.protocolVersion == 1 else {
-                conclude(.failed("The agent speaks ACP version \(hello.protocolVersion), nativeView speaks version 1."))
+                conclude(.failed("The agent speaks ACP version \(hello.protocolVersion), Tickwise speaks version 1."))
                 return
             }
             agentInfo = hello.agentInfo

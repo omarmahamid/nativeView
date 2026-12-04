@@ -14,7 +14,7 @@ Each group header shows the state of its price feed:
 | Status | What it means |
 |---|---|
 | **Live** | Prices are streaming. |
-| **Connecting** | nativeView is connecting or reconnecting. It retries on its own. |
+| **Connecting** | Tickwise is connecting or reconnecting. It retries on its own. |
 | **Needs key** | US stocks need an Alpaca key. See [Add US stocks](us-stocks.md). |
 | **Offline** | The feed failed. Hold the pointer over the status to read the reason. |
 
@@ -35,14 +35,14 @@ Click a row to open its chart.
   <figcaption>Type a bare ticker. The line under the field tells you where it will go before you add it.</figcaption>
 </figure>
 
-You can type a bare ticker. nativeView decides where it belongs from its shape:
+You can type a bare ticker. Tickwise decides where it belongs from its shape:
 
 - A ticker with a dash, such as `BTC-USD` or `ETH-EUR`, is a Coinbase crypto pair.
 - Any other ticker, such as `AMD` or `QQQ`, is a US stock.
 
 If you want to be explicit, type the source first, as in `COINBASE:SOL-USD` or `US:MSFT`.
 
-nativeView does not check a ticker against a full list of every stock and coin. If you mistype one, the chart says that it could not load bars or that no data came back. Remove the symbol and add it again.
+Tickwise does not check a ticker against a full list of every stock and coin. If you mistype one, the chart says that it could not load bars or that no data came back. Remove the symbol and add it again.
 
 ## Remove a symbol
 
@@ -61,10 +61,10 @@ Above the chart you find two controls:
 
 The **Indicators** menu sits between them. See [Indicators](../charts/indicators.md).
 
-nativeView remembers your chart style and your indicators between launches.
+Tickwise remembers your chart style and your indicators between launches.
 
 ## Next steps
 
 - Learn the parts of the chart in [Reading the chart](../charts/reading-the-chart.md).
 - Add stocks with [Add US stocks](us-stocks.md).
-- Ask Claude about the chart in [Meet Claude in nativeView](../claude/meet-claude.md).
+- Ask Claude about the chart in [Meet Claude in Tickwise](../claude/meet-claude.md).

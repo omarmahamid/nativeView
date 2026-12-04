@@ -86,7 +86,7 @@ public struct ToolDispatcher: Sendable {
     private static func message(for error: any Error) -> String {
         switch error {
         case let failure as ToolFailure: failure.message
-        case FeedError.missingCredentials: "This venue needs an Alpaca API key. Ask the user to add one in nativeView Settings."
+        case FeedError.missingCredentials: "This venue needs an Alpaca API key. Ask the user to add one in Tickwise Settings."
         case let feed as FeedError: feed.message
         case is CancellationError: "The request was cancelled."
         default: "Tool failed: \(error.localizedDescription)"

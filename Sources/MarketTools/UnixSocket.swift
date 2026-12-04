@@ -11,7 +11,7 @@ enum ToolSocketError: Error, Equatable, CustomStringConvertible {
         switch self {
         case .pathTooLong(let path): "Socket path is too long: \(path)"
         case .notASocket(let path): "Refusing to replace a file that is not a socket: \(path)"
-        case .alreadyServed(let path): "Another nativeView is already serving \(path)"
+        case .alreadyServed(let path): "Another Tickwise is already serving \(path)"
         case .system(let call, let code): "\(call) failed: \(String(cString: strerror(code)))"
         }
     }

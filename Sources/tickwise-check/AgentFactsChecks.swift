@@ -202,7 +202,7 @@ enum AgentFactsChecks {
             try expect(transcript.items.isEmpty, "a live user echo is not duplicated")
             transcript.apply(.userMessage(.text("Earlier ")), replaying: true)
             transcript.apply(.userMessage(.text("question")), replaying: true)
-            transcript.apply(.userMessage(.resource(ResourceContents(uri: "nativeview://chart-summary/COINBASE_BTC-USD_5m.csv", text: "Chart: huge summary", mimeType: "text/plain"))), replaying: true)
+            transcript.apply(.userMessage(.resource(ResourceContents(uri: "tickwise://chart-summary/COINBASE_BTC-USD_5m.csv", text: "Chart: huge summary", mimeType: "text/plain"))), replaying: true)
             transcript.apply(.agentMessage(.text("Answer")), replaying: true)
             transcript.apply(.userMessage(.text("Second")), replaying: true)
             try expectEqual(transcript.items.map(\.kind), [.user("Earlier question"), .attachment("COINBASE_BTC-USD_5m.csv"), .agent("Answer"), .user("Second")])

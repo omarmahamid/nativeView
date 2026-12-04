@@ -28,7 +28,7 @@ final class ChartModel {
 
     private static let barLimit = HistoryPaging.pageSize
     private static let refreshSeconds = 30.0
-    private static let preferencesKey = "chartPreferences"
+    private static let preferencesKey = PreferenceKeys.chartPreferences
 
     init(defaults: UserDefaults? = .standard) {
         self.defaults = defaults

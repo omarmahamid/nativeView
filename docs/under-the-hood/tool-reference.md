@@ -1,6 +1,6 @@
 # Tool reference
 
-nativeView serves nine tools to Claude Code over MCP, through the `nativeview-mcp` server. The definitions live in `Sources/MarketTools/ToolRegistry.swift`. For what each tool means to a trader, see [What Claude can do](../claude/what-claude-can-do.md).
+Tickwise serves nine tools to Claude Code over MCP, through the `tickwise-mcp` server. The definitions live in `Sources/MarketTools/ToolRegistry.swift`. For what each tool means to a trader, see [What Claude can do](../claude/what-claude-can-do.md).
 
 ## Conventions
 
@@ -8,7 +8,7 @@ nativeView serves nine tools to Claude Code over MCP, through the `nativeview-mc
 - **Intervals** are `1m`, `5m`, `15m`, `1h` or `1d`.
 - **Read-only** tools carry the MCP `readOnlyHint` annotation. The other three change what the user sees or which alerts exist.
 - US symbols need the Alpaca key saved in the app. Without it the tools say that the key is missing.
-- Every tool needs the app to be running. Otherwise the result is "nativeView is not running. Open the app and try again."
+- Every tool needs the app to be running. Otherwise the result is "Tickwise is not running. Open the app and try again."
 
 ## Tools
 
@@ -37,7 +37,7 @@ An empty cell means the indicator has not warmed up yet. On intraday intervals V
 The Claude panel registers the server for each session on its own. For Claude Code in Terminal, copy the command from **Settings** > **Agent**, or run:
 
 ```sh
-claude mcp add --scope user nativeview -- "/Applications/nativeView.app/Contents/MacOS/nativeview-mcp"
+claude mcp add --scope user tickwise -- "/Applications/Tickwise.app/Contents/MacOS/tickwise-mcp"
 ```
 
 Adjust the path if the app lives elsewhere. Leave out `--scope user` to register the server for the current folder only, which is what the command in Settings does.
