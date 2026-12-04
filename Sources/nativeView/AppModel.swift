@@ -1,5 +1,6 @@
 import Foundation
 import MarketCore
+import MarketTools
 import Observation
 
 struct AlertBanner: Identifiable, Equatable {
@@ -17,6 +18,7 @@ enum RouterCommand: Sendable {
 final class AppModel: RouterSink {
     let store = QuoteStore()
     let chart = ChartModel()
+    let agent = AgentController()
     let cache: BarCache?
     private(set) var watchlist: [Symbol]
     private(set) var alerts: [AlertRule]
@@ -24,6 +26,8 @@ final class AppModel: RouterSink {
     private(set) var credentialRevision = 0
     private(set) var hasCredentials: Bool
     var selection: Symbol?
+    var interval = BarInterval.m5
+    var inspector = InspectorPanel.none
 
     @ObservationIgnored private let feeds: [Venue: any MarketFeed]
     @ObservationIgnored private let keychain = KeychainCredentialStore()
@@ -34,6 +38,7 @@ final class AppModel: RouterSink {
     @ObservationIgnored private var commandTask: Task<Void, Never>?
     @ObservationIgnored private var pendingQuotes: [Symbol: Quote] = [:]
     @ObservationIgnored private var publishTask: Task<Void, Never>?
+    @ObservationIgnored var toolServer: ToolSocketServer?
 
     private static let publishInterval = Duration.milliseconds(250)
 
@@ -47,7 +52,7 @@ final class AppModel: RouterSink {
         selection = savedWatchlist.first
         cache = try? BarCache(directory: directory)
         let store = keychain
-        hasCredentials = store.load() != nil
+        hasCredentials = store.exists()
         feeds = [
             .coinbase: CoinbaseFeed(),
             .usEquity: AlpacaFeed(credentials: { store.load() }),
@@ -81,6 +86,7 @@ final class AppModel: RouterSink {
             }
         }
         NotificationPoster.requestAuthorization()
+        startToolServer()
     }
 
     func receive(_ quote: Quote) {
@@ -146,7 +152,7 @@ final class AppModel: RouterSink {
     }
 
     private func credentialsChanged() {
-        hasCredentials = keychain.load() != nil
+        hasCredentials = keychain.exists()
         credentialRevision += 1
         commands?.yield(.reconnect(.usEquity))
     }

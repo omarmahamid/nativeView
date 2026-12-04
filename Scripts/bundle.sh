@@ -8,11 +8,13 @@ app="$root/build/nativeView.app"
 version="0.1.0"
 
 swift build -c release --product nativeView
-binary="$(swift build -c release --product nativeView --show-bin-path)/nativeView"
+swift build -c release --product nativeview-mcp
+bin="$(swift build -c release --show-bin-path)"
 
 rm -rf "$app"
 mkdir -p "$app/Contents/MacOS" "$app/Contents/Resources"
-cp "$binary" "$app/Contents/MacOS/nativeView"
+cp "$bin/nativeView" "$app/Contents/MacOS/nativeView"
+cp "$bin/nativeview-mcp" "$app/Contents/MacOS/nativeview-mcp"
 
 cat > "$app/Contents/Info.plist" <<PLIST
 <?xml version="1.0" encoding="UTF-8"?>

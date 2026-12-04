@@ -10,30 +10,18 @@ struct ChartKey: Hashable {
 struct SymbolDetailView: View {
     @Environment(AppModel.self) private var model
     let symbol: Symbol
-    @State private var interval = BarInterval.m5
     @State private var visibleCount = 120
-    @State private var showsAlerts = false
 
     var body: some View {
         VStack(spacing: 0) {
             SymbolHeader(symbol: symbol)
             Divider()
-            ControlsBar(interval: $interval, visibleCount: $visibleCount)
-            ChartArea(symbol: symbol, interval: interval, visibleCount: visibleCount)
+            ControlsBar(interval: Binding(get: { model.interval }, set: { model.interval = $0 }), visibleCount: $visibleCount)
+            ChartArea(symbol: symbol, interval: model.interval, visibleCount: visibleCount)
         }
         .background(.background)
-        .task(id: ChartKey(symbol: symbol, interval: interval, credentialRevision: model.credentialRevision)) {
-            await model.chart.run(symbol: symbol, interval: interval, feed: model.feed(for: symbol.venue), cache: model.cache)
-        }
-        .inspector(isPresented: $showsAlerts) {
-            AlertsPanel(symbol: symbol)
-                .inspectorColumnWidth(min: 260, ideal: 300, max: 380)
-        }
-        .toolbar {
-            ToolbarItem {
-                Button { showsAlerts.toggle() } label: { Label("Alerts", systemImage: showsAlerts ? "bell.fill" : "bell") }
-                    .help("Show or hide price alerts")
-            }
+        .task(id: ChartKey(symbol: symbol, interval: model.interval, credentialRevision: model.credentialRevision)) {
+            await model.chart.run(symbol: symbol, interval: model.interval, feed: model.feed(for: symbol.venue), cache: model.cache)
         }
         .navigationTitle(symbol.ticker)
     }

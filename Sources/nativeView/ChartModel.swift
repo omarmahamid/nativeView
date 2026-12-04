@@ -10,6 +10,16 @@ enum ChartIndicator: String, CaseIterable, Identifiable {
     case rsi = "RSI 14"
 
     var id: String { rawValue }
+
+    var toolName: String {
+        switch self {
+        case .ema20: "ema20"
+        case .ema50: "ema50"
+        case .vwap: "vwap"
+        case .volume: "volume"
+        case .rsi: "rsi14"
+        }
+    }
 }
 
 enum ChartPhase: Equatable {
@@ -17,25 +27,6 @@ enum ChartPhase: Equatable {
     case ready
     case needsCredentials
     case failed(String)
-}
-
-struct ChartSeries {
-    let bars: [Bar]
-    let ema20: [Double?]
-    let ema50: [Double?]
-    let vwap: [Double?]
-    let rsi: [Double?]
-
-    static let empty = ChartSeries(bars: [], interval: .m5)
-
-    init(bars: [Bar], interval: BarInterval) {
-        let closes = bars.map(\.close)
-        self.bars = bars
-        ema20 = Indicators.ema(closes, period: 20)
-        ema50 = Indicators.ema(closes, period: 50)
-        vwap = Indicators.vwap(bars, sessionSeconds: interval == .d1 ? nil : 86400)
-        rsi = Indicators.rsi(closes, period: 14)
-    }
 }
 
 @MainActor

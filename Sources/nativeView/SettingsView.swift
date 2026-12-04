@@ -1,3 +1,4 @@
+import AppKit
 import MarketCore
 import SwiftUI
 
@@ -6,6 +7,7 @@ struct SettingsView: View {
     @State private var keyID = ""
     @State private var secret = ""
     @State private var message: String?
+    @AppStorage(AgentSettings.commandKey) private var agentCommand = AgentSettings.defaultCommand
 
     var body: some View {
         Form {
@@ -29,9 +31,42 @@ struct SettingsView: View {
             } footer: {
                 Text("US equities stream from Alpaca's free IEX feed. The key is stored in the macOS Keychain and never leaves this Mac except to talk to Alpaca.")
             }
+            Section {
+                TextField("Command", text: $agentCommand)
+                    .font(.body.monospaced())
+                HStack {
+                    Spacer()
+                    Button("Reset") { agentCommand = AgentSettings.defaultCommand }
+                        .disabled(agentCommand == AgentSettings.defaultCommand)
+                }
+                LabeledContent("MCP server") {
+                    HStack {
+                        Text(McpBinary.path)
+                            .font(.caption.monospaced())
+                            .textSelection(.enabled)
+                            .lineLimit(2)
+                            .truncationMode(.middle)
+                        Button("Copy") { copy(McpBinary.path) }
+                    }
+                }
+                LabeledContent("Terminal Claude Code") {
+                    HStack {
+                        Text(McpBinary.registrationCommand)
+                            .font(.caption.monospaced())
+                            .textSelection(.enabled)
+                            .lineLimit(3)
+                            .truncationMode(.middle)
+                        Button("Copy") { copy(McpBinary.registrationCommand) }
+                    }
+                }
+            } header: {
+                Text("Agent")
+            } footer: {
+                Text("Run through your login shell when you press Start Claude in the Claude panel. It must speak the Agent Client Protocol over stdio. Takes effect on the next start. The Claude panel gets the nativeview MCP tools automatically. Run the command above once to give terminal Claude Code the same tools, with nativeView open.")
+            }
         }
         .formStyle(.grouped)
-        .frame(width: 480, height: 280)
+        .frame(width: 560, height: 600)
     }
 
     private func save() {
@@ -43,6 +78,11 @@ struct SettingsView: View {
         } catch {
             message = "Could not save: \(error)"
         }
+    }
+
+    private func copy(_ text: String) {
+        NSPasteboard.general.clearContents()
+        NSPasteboard.general.setString(text, forType: .string)
     }
 
     private func clear() {

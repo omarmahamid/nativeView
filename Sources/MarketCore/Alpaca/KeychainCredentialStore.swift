@@ -25,6 +25,13 @@ public struct KeychainCredentialStore: Sendable {
         return try? JSONDecoder().decode(AlpacaCredentials.self, from: data)
     }
 
+    public func exists() -> Bool {
+        var query = baseQuery()
+        query[kSecReturnAttributes as String] = true
+        query[kSecMatchLimit as String] = kSecMatchLimitOne
+        return SecItemCopyMatching(query as CFDictionary, nil) == errSecSuccess
+    }
+
     public func save(_ credentials: AlpacaCredentials) throws {
         guard let data = try? JSONEncoder().encode(credentials) else { throw KeychainError.encoding }
         try delete()
