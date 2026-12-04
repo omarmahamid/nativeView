@@ -13,4 +13,7 @@ let checks = live
     : IndicatorChecks.all + ParserChecks.all + StateChecks.all + RouterChecks.all
         + AgentWireChecks.all + ExportChecks.all + AgentSessionChecks.all
         + ToolDispatcherChecks.all + ToolSocketChecks.all + McpChecks.all + ToolWiringChecks.all
+        + ChartStateChecks.all + AxisChecks.all + ChartSupportChecks.all + IndicatorBandChecks.all
+        + PagingChecks.all + MarkdownChecks.all
+        + AgentFactsChecks.all + AgentComposerChecks.all + AgentToolChecks.all + AgentControlChecks.all + AgentFlowChecks.all + GuideChecks.all
 exit(await run(checks))

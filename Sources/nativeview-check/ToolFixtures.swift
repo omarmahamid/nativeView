@@ -106,13 +106,9 @@ actor SyntheticHost: MarketToolHost {
     }
 
     private func state() -> ChartState {
-        ChartState(symbol: shownSymbol, interval: shownInterval, overlays: [
-            OverlayState(name: "ema20", enabled: true),
-            OverlayState(name: "ema50", enabled: false),
-            OverlayState(name: "vwap", enabled: false),
-            OverlayState(name: "volume", enabled: true),
-            OverlayState(name: "rsi14", enabled: false),
-        ])
+        ChartState(symbol: shownSymbol, interval: shownInterval, overlays: Indicator.allCases.map {
+            OverlayState(name: $0.spec.toolName, enabled: Indicator.defaults.contains($0))
+        })
     }
 }
 

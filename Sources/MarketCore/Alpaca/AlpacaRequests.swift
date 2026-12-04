@@ -1,23 +1,26 @@
 import Foundation
 
-enum AlpacaRequests {
-    static let dataBase = "https://data.alpaca.markets"
+public enum AlpacaRequests {
+    public static let dataBase = "https://data.alpaca.markets"
     static let streamURL = "wss://stream.data.alpaca.markets/v2/iex"
 
     static func headers(_ credentials: AlpacaCredentials) -> [String: String] {
         ["APCA-API-KEY-ID": credentials.keyID, "APCA-API-SECRET-KEY": credentials.secret]
     }
 
-    static func barsURL(ticker: String, interval: BarInterval, limit: Int, now: Date, base: String = dataBase) -> URL? {
+    public static func barsURL(ticker: String, interval: BarInterval, limit: Int, now: Date, before: Date? = nil, base: String = dataBase) -> URL? {
+        let end = before.map { $0.addingTimeInterval(-1) }
         var components = URLComponents(string: base + "/v2/stocks/bars")
-        components?.queryItems = [
+        var items = [
             URLQueryItem(name: "symbols", value: ticker),
             URLQueryItem(name: "timeframe", value: timeframe(interval)),
-            URLQueryItem(name: "start", value: now.addingTimeInterval(-lookback(interval)).formatted(.iso8601)),
+            URLQueryItem(name: "start", value: (end ?? now).addingTimeInterval(-lookback(interval)).formatted(.iso8601)),
             URLQueryItem(name: "limit", value: String(limit)),
             URLQueryItem(name: "feed", value: "iex"),
             URLQueryItem(name: "sort", value: "desc"),
         ]
+        if let end { items.append(URLQueryItem(name: "end", value: end.formatted(.iso8601))) }
+        components?.queryItems = items
         return components?.url
     }
 
@@ -30,7 +33,7 @@ enum AlpacaRequests {
         return components?.url
     }
 
-    static func timeframe(_ interval: BarInterval) -> String {
+    public static func timeframe(_ interval: BarInterval) -> String {
         switch interval {
         case .m1: "1Min"
         case .m5: "5Min"
@@ -40,7 +43,7 @@ enum AlpacaRequests {
         }
     }
 
-    static func lookback(_ interval: BarInterval) -> TimeInterval {
+    public static func lookback(_ interval: BarInterval) -> TimeInterval {
         let day: TimeInterval = 86400
         switch interval {
         case .m1: return 6 * day

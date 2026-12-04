@@ -2,6 +2,7 @@ import Foundation
 
 public struct ToolCallItem: Sendable, Equatable {
     public let toolCallId: String
+    public var toolName: String?
     public var title: String
     public var kind: ToolKind
     public var status: ToolCallStatus
@@ -15,6 +16,7 @@ public struct ToolCallItem: Sendable, Equatable {
 
 public enum TranscriptKind: Sendable, Equatable {
     case user(String)
+    case attachment(String)
     case agent(String)
     case thought(String)
     case tool(ToolCallItem)
@@ -33,15 +35,23 @@ public struct Transcript: Sendable, Equatable {
 
     public init() {}
 
-    public mutating func appendUser(_ text: String) {
+    public mutating func appendUser(_ text: String, attachment: String? = nil) {
         append(.user(text))
+        if let attachment { append(.attachment(attachment)) }
+    }
+
+    public var firstPrompt: String? {
+        for item in items {
+            if case .user(let text) = item.kind { return text }
+        }
+        return nil
     }
 
     public mutating func appendNotice(_ text: String, severity: NoticeSeverity = .info) {
         append(.notice(severity, text))
     }
 
-    public mutating func apply(_ update: SessionUpdate) {
+    public mutating func apply(_ update: SessionUpdate, replaying: Bool = false) {
         switch update {
         case .agentMessage(let block):
             extendOpenMessage(with: block.displayText, thought: false)
@@ -55,7 +65,9 @@ public struct Transcript: Sendable, Equatable {
             replacePlan(entries)
         case .notice(let severity, let title):
             appendNotice(title, severity: severity)
-        case .userMessage, .unknown:
+        case .userMessage(let block):
+            if replaying { replayUser(block) }
+        case .availableCommands, .currentMode, .configOptions, .sessionInfo, .usage, .unknown:
             break
         }
     }
@@ -63,6 +75,24 @@ public struct Transcript: Sendable, Equatable {
     private mutating func append(_ kind: TranscriptKind) {
         items.append(TranscriptItem(id: nextID, kind: kind))
         nextID += 1
+    }
+
+    private mutating func replayUser(_ block: ContentBlock) {
+        switch block {
+        case .text(let text): extendOpenUser(with: text)
+        case .resource(let resource): append(.attachment(resource.uri.split(separator: "/").last.map(String.init) ?? "attachment"))
+        case .resourceLink(let link): append(.attachment(link.name))
+        case .image, .audio, .unknown: append(.attachment(block.displayText))
+        }
+    }
+
+    private mutating func extendOpenUser(with text: String) {
+        guard !text.isEmpty else { return }
+        if let last = items.indices.last, case .user(let existing) = items[last].kind {
+            items[last].kind = .user(existing + text)
+        } else {
+            append(.user(text))
+        }
     }
 
     private mutating func extendOpenMessage(with text: String, thought: Bool) {
@@ -85,6 +115,7 @@ public struct Transcript: Sendable, Equatable {
     private mutating func applyToolCall(_ call: ToolCall) {
         let item = ToolCallItem(
             toolCallId: call.toolCallId,
+            toolName: call.toolName,
             title: call.title,
             kind: call.kind ?? .other,
             status: call.status ?? .pending,
@@ -102,6 +133,7 @@ public struct Transcript: Sendable, Equatable {
         guard let index = toolIndex(patch.toolCallId), case .tool(var item) = items[index].kind else {
             append(.tool(ToolCallItem(
                 toolCallId: patch.toolCallId,
+                toolName: patch.toolName,
                 title: patch.title ?? "Tool call",
                 kind: patch.kind ?? .other,
                 status: patch.status ?? .pending,
@@ -110,6 +142,7 @@ public struct Transcript: Sendable, Equatable {
             )))
             return
         }
+        if let name = patch.toolName { item.toolName = name }
         if let title = patch.title { item.title = title }
         if let kind = patch.kind { item.kind = kind }
         if let status = patch.status { item.status = status }

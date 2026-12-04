@@ -1,38 +1,45 @@
-import Charts
 import MarketCore
 import SwiftUI
 
 struct ChartStack: View {
-    let series: ChartSeries
-    let interval: BarInterval
-    let enabled: Set<ChartIndicator>
-    let visibleCount: Int
-    @State private var hover: Int?
-
-    private var range: Range<Int> {
-        let count = min(visibleCount, series.bars.count)
-        return (series.bars.count - count)..<series.bars.count
-    }
-
-    private var xDomain: ClosedRange<Double> {
-        (Double(range.lowerBound) - 0.8)...(Double(range.upperBound) + 2.5)
-    }
-
-    private var inspected: Int {
-        min(max(hover ?? (series.bars.count - 1), 0), series.bars.count - 1)
-    }
+    let chart: ChartModel
+    let alerts: [AlertRule]
+    let timeZone: TimeZone
+    let interactive: Bool
+    let onAddAlert: ((Double) -> Void)?
 
     var body: some View {
+        let series = chart.series
+        let viewport = chart.viewport
         VStack(spacing: 6) {
-            ReadoutBar(bar: series.bars[inspected], interval: interval, isHovering: hover != nil)
-            PriceChartView(series: series, interval: interval, enabled: enabled, range: range, xDomain: xDomain, hover: $hover)
-            if enabled.contains(.volume) {
-                VolumeChartView(series: series, range: range, xDomain: xDomain, hover: $hover)
-                    .frame(height: 70)
-            }
-            if enabled.contains(.rsi) {
-                RSIChartView(series: series, range: range, xDomain: xDomain, hover: $hover)
-                    .frame(height: 100)
+            ReadoutBar(
+                series: series,
+                interval: chart.interval,
+                index: viewport.hover?.index ?? (series.bars.count - 1),
+                isHovering: viewport.hover != nil,
+                isLoadingOlder: chart.isLoadingOlder,
+                timeZone: timeZone
+            )
+            ChartPanes(
+                series: series,
+                interval: chart.interval,
+                viewport: viewport,
+                alerts: alerts,
+                timeZone: timeZone,
+                chart: chart,
+                interactive: interactive,
+                onAddAlert: onAddAlert
+            )
+            .equatable()
+        }
+        .overlay(alignment: .topTrailing) {
+            if !viewport.isFollowingLatest {
+                Button { chart.followLatest() } label: { Label("Latest", systemImage: "forward.end.fill") }
+                    .buttonStyle(.bordered)
+                    .controlSize(.small)
+                    .padding(.top, 30)
+                    .padding(.trailing, ChartMetrics.axisWidth + 10)
+                    .help("Jump to the newest bar")
             }
         }
         .padding(.horizontal, 20)
@@ -41,74 +48,43 @@ struct ChartStack: View {
 }
 
 struct ReadoutBar: View {
-    let bar: Bar
+    let series: ChartSeries
     let interval: BarInterval
+    let index: Int
     let isHovering: Bool
+    let isLoadingOlder: Bool
+    let timeZone: TimeZone
 
     var body: some View {
         HStack(spacing: 14) {
-            Text(Format.barTime(bar.time, interval: interval))
-                .foregroundStyle(isHovering ? .primary : .secondary)
-            field("O", bar.open)
-            field("H", bar.high)
-            field("L", bar.low)
-            field("C", bar.close)
-            Text("Vol \(Format.volume(bar.volume))").foregroundStyle(.secondary)
+            if series.bars.indices.contains(index) {
+                let bar = series.bars[index]
+                let tint = Theme.tint(up: BarChange.isUp(series.bars, at: index))
+                Text(ChartClock.label(bar.time, interval: interval, timeZone: timeZone))
+                    .foregroundStyle(isHovering ? .primary : .secondary)
+                field("O", bar.open, tint)
+                field("H", bar.high, tint)
+                field("L", bar.low, tint)
+                field("C", bar.close, tint)
+                Text(BarChange.fraction(series.bars, at: index).map(Format.percent) ?? "–").foregroundStyle(tint)
+                Text("Vol \(Format.volume(bar.volume))").foregroundStyle(.secondary)
+            }
             Spacer()
+            if isLoadingOlder {
+                HStack(spacing: 5) {
+                    ProgressView().controlSize(.mini)
+                    Text("Loading history").foregroundStyle(.secondary)
+                }
+            }
         }
         .font(.caption.monospacedDigit())
         .frame(height: 18)
     }
 
-    private func field(_ name: String, _ value: Double) -> some View {
+    private func field(_ name: String, _ value: Double, _ tint: Color) -> some View {
         HStack(spacing: 3) {
             Text(name).foregroundStyle(.secondary)
-            Text(Format.price(value)).foregroundStyle(Theme.tint(for: bar))
-        }
-    }
-}
-
-struct HoverReader: ViewModifier {
-    @Binding var hover: Int?
-    let range: Range<Int>
-
-    func body(content: Content) -> some View {
-        content.chartOverlay { proxy in
-            GeometryReader { geometry in
-                Rectangle()
-                    .fill(.clear)
-                    .contentShape(Rectangle())
-                    .onContinuousHover { phase in
-                        switch phase {
-                        case .active(let location):
-                            guard let frame = proxy.plotFrame else { return }
-                            let x = location.x - geometry[frame].origin.x
-                            guard let value: Double = proxy.value(atX: x) else { return }
-                            hover = min(max(Int(value.rounded()), range.lowerBound), range.upperBound - 1)
-                        case .ended:
-                            hover = nil
-                        }
-                    }
-            }
-        }
-    }
-}
-
-extension View {
-    func hoverIndex(_ hover: Binding<Int?>, in range: Range<Int>) -> some View {
-        modifier(HoverReader(hover: hover, range: range))
-    }
-
-    func sharedPriceAxis() -> some View {
-        chartYAxis {
-            AxisMarks(position: .trailing) { value in
-                AxisGridLine()
-                AxisValueLabel {
-                    if let price = value.as(Double.self) {
-                        Text(Format.price(price)).frame(width: 62, alignment: .leading)
-                    }
-                }
-            }
+            Text(Format.price(value)).foregroundStyle(tint)
         }
     }
 }

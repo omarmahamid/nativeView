@@ -47,20 +47,20 @@ enum ToolFormat {
     static func indicators(symbol: Symbol, interval: BarInterval, series: ChartSeries) -> String? {
         guard let first = series.bars.first, let last = series.bars.last, let end = series.bars.indices.last else { return nil }
         let change = first.close == 0 ? "unavailable" : ExportNumber.text((last.close - first.close) / first.close * 100)
-        return [
+        let head = [
             "symbol: \(symbol.id)",
             "interval: \(interval.rawValue)",
             "bars_loaded: \(series.bars.count)",
             "range_utc: \(ChartExport.timestamp(first.time)) to \(ChartExport.timestamp(last.time))",
             "last_close: \(ExportNumber.text(last.close))",
-            "ema20: \(value(series.ema20, end))",
-            "ema50: \(value(series.ema50, end))",
-            "vwap: \(value(series.vwap, end))",
-            "rsi14: \(value(series.rsi, end))",
+        ]
+        let indicators = Indicator.columns.map { "\($0.header): \(value(series.values($0), end))" }
+        let tail = [
             "period_high: \(ExportNumber.text(series.bars.map(\.high).max() ?? last.high))",
             "period_low: \(ExportNumber.text(series.bars.map(\.low).min() ?? last.low))",
             "period_change_percent: \(change)",
-        ].joined(separator: "\n")
+        ]
+        return (head + indicators + tail).joined(separator: "\n")
     }
 
     static func chartState(_ state: ChartState) -> String {

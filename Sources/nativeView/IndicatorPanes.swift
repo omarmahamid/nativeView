@@ -2,99 +2,120 @@ import Charts
 import MarketCore
 import SwiftUI
 
+struct PaneChrome: ViewModifier {
+    let context: PaneContext
+    let pane: IndicatorPane
+    let indicator: Indicator
+    let yDomain: ClosedRange<Double>
+    let showsTimeAxis: Bool
+
+    func body(content: Content) -> some View {
+        content
+            .chartXScale(domain: context.xDomain)
+            .paneTimeAxis(context, showsLabels: showsTimeAxis)
+            .chartLegend(.hidden)
+            .overlay(alignment: .topLeading) {
+                LegendLayer(chart: context.chart, series: context.series, indicators: [indicator], pane: pane)
+            }
+            .chartOverlay { proxy in
+                PaneOverlay(proxy: proxy, context: context, pane: pane, yDomain: yDomain, alerts: [], showsTimeTag: showsTimeAxis, onAddAlert: nil)
+            }
+    }
+}
+
 struct VolumeChartView: View {
-    let series: ChartSeries
-    let range: Range<Int>
-    let xDomain: ClosedRange<Double>
-    @Binding var hover: Int?
+    let context: PaneContext
+    let showsTimeAxis: Bool
+
+    private var yDomain: ClosedRange<Double> {
+        0...max(context.groups.map { context.bar($0).volume }.max() ?? 1, 1e-9) * 1.1
+    }
 
     var body: some View {
         Chart {
-            ForEach(range, id: \.self) { index in
-                let bar = series.bars[index]
+            ForEach(context.groups, id: \.range.lowerBound) { group in
+                let bar = context.bar(group)
                 RectangleMark(
-                    xStart: .value("Start", Double(index) - 0.34),
-                    xEnd: .value("End", Double(index) + 0.34),
+                    xStart: .value("Start", group.x - 0.34 * group.width),
+                    xEnd: .value("End", group.x + 0.34 * group.width),
                     yStart: .value("Base", 0),
                     yEnd: .value("Volume", bar.volume)
                 )
                 .foregroundStyle(Theme.tint(for: bar).opacity(0.65))
             }
-            if let hover {
-                RuleMark(x: .value("Bar", Double(hover)))
-                    .foregroundStyle(.secondary.opacity(0.6))
-                    .lineStyle(StrokeStyle(lineWidth: 1, dash: [3, 3]))
-            }
         }
-        .chartXScale(domain: xDomain)
-        .chartXAxis(.hidden)
-        .chartYAxis {
-            AxisMarks(position: .trailing, values: .automatic(desiredCount: 2)) { value in
-                AxisGridLine()
-                AxisValueLabel {
-                    if let volume = value.as(Double.self) {
-                        Text(Format.volume(volume)).frame(width: 62, alignment: .leading)
-                    }
-                }
-            }
-        }
-        .overlay(alignment: .topLeading) {
-            Text("Volume").font(.caption2).foregroundStyle(.secondary).padding(4)
-        }
-        .hoverIndex($hover, in: range)
+        .chartYScale(domain: yDomain)
+        .paneValueAxis(desiredCount: 2) { Format.volume($0) }
+        .modifier(PaneChrome(context: context, pane: .volume, indicator: .volume, yDomain: yDomain, showsTimeAxis: showsTimeAxis))
     }
 }
 
 struct RSIChartView: View {
-    let series: ChartSeries
-    let range: Range<Int>
-    let xDomain: ClosedRange<Double>
-    @Binding var hover: Int?
+    let context: PaneContext
+    let showsTimeAxis: Bool
 
     var body: some View {
         Chart {
             RectangleMark(
-                xStart: .value("Start", xDomain.lowerBound),
-                xEnd: .value("End", xDomain.upperBound),
+                xStart: .value("Start", context.xDomain.lowerBound),
+                xEnd: .value("End", context.xDomain.upperBound),
                 yStart: .value("Low band", 30),
                 yEnd: .value("High band", 70)
             )
             .foregroundStyle(.secondary.opacity(0.08))
-            ForEach(range, id: \.self) { index in
-                if let value = series.rsi[index] {
-                    LineMark(x: .value("Bar", Double(index)), y: .value("RSI", value))
-                        .foregroundStyle(Theme.rsi)
+            ForEach(context.groups, id: \.range.lowerBound) { group in
+                if let value = context.value(.rsi14, group) {
+                    LineMark(x: .value("Bar", group.x), y: .value("RSI", value))
+                        .foregroundStyle(context.color(.rsi))
                         .lineStyle(StrokeStyle(lineWidth: 1.4))
                 }
             }
-            if let hover {
-                RuleMark(x: .value("Bar", Double(hover)))
-                    .foregroundStyle(.secondary.opacity(0.6))
-                    .lineStyle(StrokeStyle(lineWidth: 1, dash: [3, 3]))
-            }
         }
-        .chartXScale(domain: xDomain)
         .chartYScale(domain: 0...100)
-        .chartXAxis(.hidden)
-        .chartYAxis {
-            AxisMarks(position: .trailing, values: [30, 50, 70]) { value in
-                AxisGridLine()
-                AxisValueLabel {
-                    if let level = value.as(Int.self) {
-                        Text("\(level)").frame(width: 62, alignment: .leading)
-                    }
+        .paneValueAxis(values: [30, 50, 70]) { String(Int($0)) }
+        .modifier(PaneChrome(context: context, pane: .rsi, indicator: .rsi, yDomain: 0...100, showsTimeAxis: showsTimeAxis))
+    }
+}
+
+struct MACDChartView: View {
+    let context: PaneContext
+    let showsTimeAxis: Bool
+
+    private var yDomain: ClosedRange<Double> {
+        PriceScale.paneDomain(series: context.series, window: context.range, columns: Indicator.macd.spec.columns, includingZero: true)
+    }
+
+    var body: some View {
+        Chart {
+            RuleMark(y: .value("Zero", 0))
+                .foregroundStyle(Color.secondary.opacity(0.45))
+                .lineStyle(StrokeStyle(lineWidth: 1))
+            ForEach(context.groups, id: \.range.lowerBound) { group in
+                if let histogram = context.value(.macdHist, group) {
+                    RectangleMark(
+                        xStart: .value("Start", group.x - 0.34 * group.width),
+                        xEnd: .value("End", group.x + 0.34 * group.width),
+                        yStart: .value("Base", 0),
+                        yEnd: .value("Histogram", histogram)
+                    )
+                    .foregroundStyle(Theme.tint(forChange: histogram).opacity(0.6))
+                }
+            }
+            ForEach(context.groups, id: \.range.lowerBound) { group in
+                if let line = context.value(.macd, group) {
+                    LineMark(x: .value("Bar", group.x), y: .value("MACD", line), series: .value("Line", "macd"))
+                        .foregroundStyle(context.color(.macd))
+                        .lineStyle(StrokeStyle(lineWidth: 1.4))
+                }
+                if let signal = context.value(.macdSignal, group) {
+                    LineMark(x: .value("Bar", group.x), y: .value("Signal", signal), series: .value("Line", "signal"))
+                        .foregroundStyle(context.accent(.macd))
+                        .lineStyle(StrokeStyle(lineWidth: 1.4))
                 }
             }
         }
-        .overlay(alignment: .topLeading) {
-            Text(rsiLabel).font(.caption2.monospacedDigit()).foregroundStyle(.secondary).padding(4)
-        }
-        .hoverIndex($hover, in: range)
-    }
-
-    private var rsiLabel: String {
-        let index = min(max(hover ?? (series.bars.count - 1), 0), series.bars.count - 1)
-        guard let value = series.rsi[index] else { return "RSI 14" }
-        return "RSI 14  " + value.formatted(.number.precision(.fractionLength(1)))
+        .chartYScale(domain: yDomain)
+        .paneValueAxis(desiredCount: 3, label: PriceFormat.text)
+        .modifier(PaneChrome(context: context, pane: .macd, indicator: .macd, yDomain: yDomain, showsTimeAxis: showsTimeAxis))
     }
 }

@@ -16,10 +16,10 @@ enum ExportChecks {
         Check(name: "Chart CSV has the documented header, one row per bar and empty warm-up cells") {
             let lines = ChartExport.csv(series()).split(separator: "\n", omittingEmptySubsequences: false).map(String.init)
             try expectEqual(lines.count, 62)
-            try expectEqual(lines[0], "time_utc,open,high,low,close,volume,ema20,ema50,vwap,rsi14")
+            try expectEqual(lines[0], "time_utc,open,high,low,close,volume,ema20,ema50,vwap,rsi14,bb_upper,bb_mid,bb_lower,macd,macd_signal,macd_hist")
             try expectEqual(lines[61], "")
             let first = lines[1].split(separator: ",", omittingEmptySubsequences: false).map(String.init)
-            try expectEqual(first.count, 10)
+            try expectEqual(first.count, 16)
             try expectEqual(Array(first[0..<6]), ["2023-11-15T00:00:00Z", "100", "102", "99", "101", "10"])
             try expectEqual(first[6], "")
             try expectEqual(first[7], "")

@@ -20,9 +20,9 @@ public struct AlpacaFeed: MarketFeed {
         }
     }
 
-    public func bars(ticker: String, interval: BarInterval, limit: Int) async throws -> [Bar] {
+    public func bars(ticker: String, interval: BarInterval, limit: Int, before: Date?) async throws -> [Bar] {
         guard let keys = credentials() else { throw FeedError.missingCredentials }
-        guard let url = AlpacaRequests.barsURL(ticker: ticker, interval: interval, limit: limit, now: Date()) else {
+        guard let url = AlpacaRequests.barsURL(ticker: ticker, interval: interval, limit: limit, now: Date(), before: before) else {
             throw FeedError.malformed("bars url")
         }
         let data = try await HTTPFetch.data(for: HTTPFetch.request(url, headers: AlpacaRequests.headers(keys)), session: session)

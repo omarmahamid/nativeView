@@ -63,15 +63,16 @@ public actor BarCache {
         }
     }
 
-    public func load(symbol: Symbol, interval: BarInterval, limit: Int) throws -> [Bar] {
+    public func load(symbol: Symbol, interval: BarInterval, limit: Int, before: Date? = nil) throws -> [Bar] {
         let statement = try SQLiteStatement(database, """
             SELECT ts, open, high, low, close, volume FROM bars
-            WHERE symbol = ?1 AND bar_interval = ?2
+            WHERE symbol = ?1 AND bar_interval = ?2 AND ts < ?4
             ORDER BY ts DESC LIMIT ?3
             """)
         statement.bind(text: symbol.id, at: 1)
         statement.bind(text: interval.rawValue, at: 2)
         statement.bind(integer: Int64(max(limit, 0)), at: 3)
+        statement.bind(integer: before.map { Int64($0.timeIntervalSince1970) } ?? Int64.max, at: 4)
         var newestFirst: [Bar] = []
         while try statement.stepRow() {
             newestFirst.append(Bar(

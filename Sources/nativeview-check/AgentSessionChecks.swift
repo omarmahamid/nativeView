@@ -12,9 +12,9 @@ enum AgentSessionChecks {
         "'\(executable)' --fake-acp-agent \(scenario)"
     }
 
-    static func launch(_ scenario: String, workspace: URL) async -> AgentSession {
+    static func launch(_ scenario: String, workspace: URL, remembered: RememberedChoices = RememberedChoices(), resume: String? = nil) async -> AgentSession {
         let session = await AgentSession()
-        await session.start(command: command(scenario), workspace: workspace, mcpServers: [])
+        await session.start(command: command(scenario), workspace: workspace, mcpServers: [], remembered: remembered, resume: resume)
         return session
     }
 
@@ -30,6 +30,7 @@ enum AgentSessionChecks {
         await session.transcript.items.map { item in
             switch item.kind {
             case .user: "user"
+            case .attachment: "attachment"
             case .agent: "agent"
             case .thought: "thought"
             case .tool: "tool"
@@ -53,10 +54,10 @@ enum AgentSessionChecks {
         }
     }
 
-    static func chartPrompt(embedded: Bool) -> (blocks: [ContentBlock], summary: String) {
+    static func chartPrompt(embedded: Bool) -> (blocks: [ContentBlock], summary: String, attachment: PromptAttachment) {
         let summary = ChartExport.summary(symbol: StateChecks.btc, interval: .m5, series: ExportChecks.series(), quote: ExportChecks.quote, csvPath: "/tmp/charts/COINBASE_BTC-USD_5m.csv")
         let attachment = PromptAttachment(name: "COINBASE_BTC-USD_5m.csv", summary: summary, fileURL: URL(fileURLWithPath: "/tmp/charts/COINBASE_BTC-USD_5m.csv"))
-        return (AgentPrompt.blocks(text: "Analyze this chart", attachment: attachment, embeddedContext: embedded), summary)
+        return (AgentPrompt.blocks(text: "Analyze this chart", attachment: attachment, embeddedContext: embedded), summary, attachment)
     }
 
     static let all: [Check] = [

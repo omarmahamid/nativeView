@@ -46,9 +46,10 @@ enum AgentWireChecks {
             guard case .agentMessage(.text("hi")) = try update(#"{"sessionUpdate":"agent_message_chunk","content":{"type":"text","text":"hi"}}"#) else {
                 throw CheckFailure(description: "agent chunk")
             }
-            guard case .unknown("usage_update") = try update(#"{"sessionUpdate":"usage_update","used":1,"size":2}"#) else {
+            guard case .usage(let usage) = try update(#"{"sessionUpdate":"usage_update","used":1,"size":2}"#) else {
                 throw CheckFailure(description: "usage_update")
             }
+            try expectEqual(usage, ContextUsage(used: 1, size: 2))
             guard case .unknown("brand_new") = try update(#"{"sessionUpdate":"brand_new"}"#) else {
                 throw CheckFailure(description: "unknown kind")
             }

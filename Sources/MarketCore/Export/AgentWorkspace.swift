@@ -22,7 +22,7 @@ public struct AgentWorkspace: Sendable {
     public func prepare() throws {
         try FileManager.default.createDirectory(at: chartsDirectory, withIntermediateDirectories: true)
         let existing = try? String(contentsOf: guideFile, encoding: .utf8)
-        if existing == nil || existing == Self.phaseOneGuide {
+        if existing == nil || existing.map(Self.replaceableGuides.contains) == true {
             try Data(Self.guide.utf8).write(to: guideFile, options: .atomic)
         }
     }

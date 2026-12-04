@@ -4,10 +4,22 @@ import SwiftUI
 enum Theme {
     static let up = Color(nsColor: .systemGreen)
     static let down = Color(nsColor: .systemRed)
-    static let ema20 = Color(nsColor: .systemBlue)
-    static let ema50 = Color(nsColor: .systemPurple)
-    static let vwap = Color(nsColor: .systemOrange)
-    static let rsi = Color(nsColor: .systemIndigo)
+    static let alert = Color(nsColor: .systemOrange)
+    static let line = Color(nsColor: .systemBlue)
+    static let tagFill = Color(nsColor: .labelColor).opacity(0.82)
+    static let tagText = Color(nsColor: .windowBackgroundColor)
+    static let gridSoft = Color.secondary.opacity(0.25)
+
+    static func color(_ token: IndicatorColor) -> Color {
+        switch token {
+        case .blue: Color(nsColor: .systemBlue)
+        case .purple: Color(nsColor: .systemPurple)
+        case .orange: Color(nsColor: .systemOrange)
+        case .teal: Color(nsColor: .systemTeal)
+        case .indigo: Color(nsColor: .systemIndigo)
+        case .gray: Color(nsColor: .secondaryLabelColor)
+        }
+    }
 
     static func tint(forChange change: Double?) -> Color {
         guard let change else { return .secondary }
@@ -19,13 +31,15 @@ enum Theme {
     static func tint(for bar: Bar) -> Color {
         bar.close >= bar.open ? up : down
     }
+
+    static func tint(up isUp: Bool) -> Color {
+        isUp ? up : down
+    }
 }
 
 enum Format {
     static func price(_ value: Double) -> String {
-        let magnitude = abs(value)
-        let digits: ClosedRange<Int> = magnitude >= 1000 ? 2...2 : magnitude >= 1 ? 2...4 : 4...6
-        return value.formatted(.number.precision(.fractionLength(digits)))
+        PriceFormat.text(value)
     }
 
     static func plain(_ value: Double) -> String {
@@ -39,20 +53,5 @@ enum Format {
 
     static func volume(_ value: Double) -> String {
         value.formatted(.number.notation(.compactName).precision(.significantDigits(1...4)))
-    }
-
-    static func barTime(_ date: Date, interval: BarInterval) -> String {
-        switch interval {
-        case .d1: date.formatted(.dateTime.year().month(.abbreviated).day())
-        default: date.formatted(.dateTime.month(.abbreviated).day().hour().minute())
-        }
-    }
-
-    static func axisTime(_ date: Date, interval: BarInterval) -> String {
-        switch interval {
-        case .d1: date.formatted(.dateTime.month(.abbreviated).day())
-        case .h1: date.formatted(.dateTime.month(.abbreviated).day().hour())
-        default: date.formatted(.dateTime.hour().minute())
-        }
     }
 }

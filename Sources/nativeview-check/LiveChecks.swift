@@ -27,6 +27,19 @@ enum LiveChecks {
             try expect(zip(bars, bars.dropFirst()).allSatisfy { $0.time < $1.time }, "ascending")
             try expect(bars.allSatisfy { $0.low <= $0.high && $0.close > 0 }, "sane OHLC")
         },
+        Check(name: "live: Coinbase pages one older block of BTC-USD 5m bars, strictly older and contiguous with the first page") {
+            let feed = CoinbaseFeed()
+            let first = try await withTimeout(seconds: 20) { try await feed.bars(ticker: "BTC-USD", interval: .m5, limit: 300) }
+            let boundary = try require(first.first?.time, "first page")
+            let older = try await withTimeout(seconds: 20) { try await HistoryLoader.olderPage(before: boundary, feed: feed, symbol: StateChecks.btc, interval: .m5, cache: nil) }
+            try expect(older.count >= 200, "got \(older.count) older bars")
+            try expect(older.allSatisfy { $0.time < boundary }, "strictly older than the first page")
+            try expect(zip(older, older.dropFirst()).allSatisfy { $1.time.timeIntervalSince($0.time) == 300 }, "ascending with no holes")
+            try expectEqual(try require(older.last?.time, "last older bar").addingTimeInterval(300), boundary)
+            let merge = HistoryPaging.prepend(older, to: first)
+            try expectEqual(merge.bars.count, first.count + older.count)
+            try expectEqual(Set(merge.bars.map(\.time)).count, merge.bars.count)
+        },
         Check(name: "live: Coinbase serves bars for all five intervals") {
             for interval in BarInterval.allCases {
                 let bars = try await withTimeout(seconds: 20) { try await CoinbaseFeed().bars(ticker: "BTC-USD", interval: interval, limit: 20) }

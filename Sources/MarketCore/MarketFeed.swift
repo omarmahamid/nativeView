@@ -18,5 +18,11 @@ public enum FeedStatus: Sendable, Equatable {
 public protocol MarketFeed: Sendable {
     var venue: Venue { get }
     func quotes(for tickers: Set<String>) -> AsyncThrowingStream<Quote, Error>
-    func bars(ticker: String, interval: BarInterval, limit: Int) async throws -> [Bar]
+    func bars(ticker: String, interval: BarInterval, limit: Int, before: Date?) async throws -> [Bar]
+}
+
+extension MarketFeed {
+    public func bars(ticker: String, interval: BarInterval, limit: Int) async throws -> [Bar] {
+        try await bars(ticker: ticker, interval: interval, limit: limit, before: nil)
+    }
 }

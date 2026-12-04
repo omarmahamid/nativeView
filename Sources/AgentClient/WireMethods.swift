@@ -40,22 +40,32 @@ public struct AuthMethod: Decodable, Sendable, Hashable {
 public struct AgentCapabilities: Sendable, Hashable {
     public let embeddedContext: Bool
     public let loadSession: Bool
+    public let listSessions: Bool
+    public let resumeSession: Bool
 
-    public init(embeddedContext: Bool, loadSession: Bool) {
+    public init(embeddedContext: Bool, loadSession: Bool, listSessions: Bool = false, resumeSession: Bool = false) {
         self.embeddedContext = embeddedContext
         self.loadSession = loadSession
+        self.listSessions = listSessions
+        self.resumeSession = resumeSession
     }
 
     public static let none = AgentCapabilities(embeddedContext: false, loadSession: false)
+
+    public var canReopenSessions: Bool { listSessions && (loadSession || resumeSession) }
 }
 
 extension AgentCapabilities: Decodable {
     private enum Key: String, CodingKey {
-        case promptCapabilities, loadSession
+        case promptCapabilities, loadSession, sessionCapabilities
     }
 
     private enum PromptKey: String, CodingKey {
         case embeddedContext
+    }
+
+    private enum SessionKey: String, CodingKey {
+        case list, resume
     }
 
     public init(from decoder: any Decoder) throws {
@@ -63,6 +73,14 @@ extension AgentCapabilities: Decodable {
         loadSession = (try? container.decodeIfPresent(Bool.self, forKey: .loadSession)) ?? false
         let prompt = try? container.nestedContainer(keyedBy: PromptKey.self, forKey: .promptCapabilities)
         embeddedContext = (try? prompt?.decodeIfPresent(Bool.self, forKey: .embeddedContext)) ?? false
+        let sessions = try? container.nestedContainer(keyedBy: SessionKey.self, forKey: .sessionCapabilities)
+        listSessions = Self.advertises(sessions, .list)
+        resumeSession = Self.advertises(sessions, .resume)
+    }
+
+    private static func advertises(_ container: KeyedDecodingContainer<SessionKey>?, _ key: SessionKey) -> Bool {
+        guard let container, container.contains(key) else { return false }
+        return !((try? container.decodeNil(forKey: key)) ?? true)
     }
 }
 
@@ -128,10 +146,6 @@ public struct McpServerConfig: Codable, Sendable, Hashable {
 struct NewSessionParams: Encodable {
     let cwd: String
     let mcpServers: [McpServerConfig]
-}
-
-public struct NewSessionResult: Decodable, Sendable {
-    public let sessionId: String
 }
 
 struct PromptParams: Encodable {

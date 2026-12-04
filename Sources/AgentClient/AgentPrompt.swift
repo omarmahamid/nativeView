@@ -13,6 +13,12 @@ public struct PromptAttachment: Sendable, Hashable {
 }
 
 public enum AgentPrompt {
+    public static let analysis = "Analyze this chart. Describe the trend and momentum, the key support and resistance levels, what the EMA 20, EMA 50, VWAP and RSI are saying, and anything unusual in the recent bars. Be concrete and cite prices. Do not give investment advice."
+
+    public static func blocks(for submission: ComposerState.Submission, attachment: PromptAttachment?, embeddedContext: Bool) -> [ContentBlock] {
+        blocks(text: submission.text, attachment: submission.attachChart ? attachment : nil, embeddedContext: embeddedContext)
+    }
+
     public static func blocks(text: String, attachment: PromptAttachment?, embeddedContext: Bool) -> [ContentBlock] {
         var blocks: [ContentBlock] = [.text(text)]
         guard let attachment else { return blocks }

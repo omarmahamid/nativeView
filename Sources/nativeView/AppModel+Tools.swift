@@ -75,7 +75,7 @@ extension AppModel: MarketToolHost {
         ChartState(
             symbol: selection,
             interval: interval,
-            overlays: ChartIndicator.allCases.map { OverlayState(name: $0.toolName, enabled: chart.enabled.contains($0)) }
+            overlays: Indicator.allCases.map { OverlayState(name: $0.spec.toolName, enabled: chart.viewport.indicators.contains($0)) }
         )
     }
 

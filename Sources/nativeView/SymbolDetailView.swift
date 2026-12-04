@@ -10,14 +10,13 @@ struct ChartKey: Hashable {
 struct SymbolDetailView: View {
     @Environment(AppModel.self) private var model
     let symbol: Symbol
-    @State private var visibleCount = 120
 
     var body: some View {
         VStack(spacing: 0) {
             SymbolHeader(symbol: symbol)
             Divider()
-            ControlsBar(interval: Binding(get: { model.interval }, set: { model.interval = $0 }), visibleCount: $visibleCount)
-            ChartArea(symbol: symbol, interval: model.interval, visibleCount: visibleCount)
+            ControlsBar(interval: Binding(get: { model.interval }, set: { model.interval = $0 }))
+            ChartArea(symbol: symbol)
         }
         .background(.background)
         .task(id: ChartKey(symbol: symbol, interval: model.interval, credentialRevision: model.credentialRevision)) {
@@ -59,7 +58,6 @@ struct SymbolHeader: View {
 struct ControlsBar: View {
     @Environment(AppModel.self) private var model
     @Binding var interval: BarInterval
-    @Binding var visibleCount: Int
 
     var body: some View {
         HStack(spacing: 16) {
@@ -69,37 +67,54 @@ struct ControlsBar: View {
             .pickerStyle(.segmented)
             .labelsHidden()
             .frame(width: 230)
-            HStack(spacing: 6) {
-                ForEach(ChartIndicator.allCases) { indicator in
-                    Toggle(indicator.rawValue, isOn: Binding(
-                        get: { model.chart.enabled.contains(indicator) },
-                        set: { _ in model.chart.toggle(indicator) }
-                    ))
-                    .toggleStyle(.button)
-                    .controlSize(.small)
-                }
-            }
+            IndicatorMenu(chart: model.chart)
             Spacer()
-            Picker("Bars", selection: $visibleCount) {
-                Text("60").tag(60)
-                Text("120").tag(120)
-                Text("250").tag(250)
+            Picker("Style", selection: Binding(get: { model.chart.viewport.style }, set: { model.chart.setStyle($0) })) {
+                Text("Candles").tag(ChartStyle.candles)
+                Text("Line").tag(ChartStyle.line)
             }
             .pickerStyle(.segmented)
             .labelsHidden()
             .frame(width: 140)
-            .help("Visible bars")
+            .help("Chart style")
         }
         .padding(.horizontal, 20)
         .padding(.vertical, 8)
     }
 }
 
+struct IndicatorMenu: View {
+    let chart: ChartModel
+
+    var body: some View {
+        Menu {
+            Section("Overlays") { items(for: .price) }
+            Section("Panes") {
+                items(for: .volume)
+                items(for: .rsi)
+                items(for: .macd)
+            }
+        } label: {
+            Label("Indicators", systemImage: "waveform.path.ecg")
+        }
+        .menuIndicator(.visible)
+        .fixedSize()
+        .help("Choose the indicators on the chart")
+    }
+
+    private func items(for pane: IndicatorPane) -> some View {
+        ForEach(Indicator.allCases.filter { $0.spec.pane == pane }) { indicator in
+            Toggle(indicator.spec.title, isOn: Binding(
+                get: { chart.viewport.indicators.contains(indicator) },
+                set: { _ in chart.toggle(indicator) }
+            ))
+        }
+    }
+}
+
 struct ChartArea: View {
     @Environment(AppModel.self) private var model
     let symbol: Symbol
-    let interval: BarInterval
-    let visibleCount: Int
 
     var body: some View {
         let chart = model.chart
@@ -113,11 +128,22 @@ struct ChartArea: View {
                     } else if case .failed(let reason) = chart.phase {
                         Label("Showing cached bars. \(reason)", systemImage: "wifi.exclamationmark").font(.caption).foregroundStyle(.secondary).padding(6)
                     }
-                    ChartStack(series: chart.series, interval: chart.interval, enabled: chart.enabled, visibleCount: visibleCount)
+                    ChartStack(
+                        chart: chart,
+                        alerts: model.alerts.filter { $0.symbol == symbol },
+                        timeZone: .current,
+                        interactive: true,
+                        onAddAlert: { price in addAlert(price) }
+                    )
                 }
             }
         }
         .frame(maxWidth: .infinity, maxHeight: .infinity)
+    }
+
+    private func addAlert(_ price: Double) {
+        let last = model.chart.series.bars.last?.close ?? price
+        model.addAlert(symbol: symbol, direction: .automatic(target: price, last: last), price: price)
     }
 
     @ViewBuilder

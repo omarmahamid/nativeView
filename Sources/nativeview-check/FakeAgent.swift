@@ -2,13 +2,15 @@ import AgentClient
 import Foundation
 
 actor FakeAgent {
-    private static let sessionID = "fake-session-1"
+    static let defaultSessionID = "fake-session-1"
 
-    private let scenario: String
+    let scenario: String
+    var sessionID = FakeAgent.defaultSessionID
+    var rich = RichState()
+    var mcpSummary = "none"
+    var cancelled = false
     private let inbox: AsyncStream<JSONValue>
     private var responses: [String: JSONValue] = [:]
-    private var cancelled = false
-    private var mcpSummary = "none"
 
     init(scenario: String) {
         self.scenario = scenario
@@ -29,6 +31,10 @@ actor FakeAgent {
         }
     }
 
+    var advertisesControls: Bool {
+        ["rich", "modes"].contains(scenario)
+    }
+
     private func handle(_ message: JSONValue) {
         let id = message["id"]
         guard let method = message["method"]?.stringValue else {
@@ -40,7 +46,7 @@ actor FakeAgent {
         case ("initialize", let id?):
             reply(id, [
                 "protocolVersion": 1,
-                "agentCapabilities": ["promptCapabilities": ["embeddedContext": true]],
+                "agentCapabilities": capabilities,
                 "authMethods": [
                     ["id": "claude-login", "name": "Log in with Claude"],
                     ["id": "subscription", "name": "Claude Subscription"],
@@ -53,17 +59,24 @@ actor FakeAgent {
                 fail(id, code: RPCError.authRequired, message: "Authentication required")
             } else {
                 mcpSummary = Self.describeServers(params["mcpServers"])
-                reply(id, ["sessionId": .string(Self.sessionID)])
+                newSession(id)
             }
         case ("session/prompt", let id?):
             Task { await self.prompt(id: id, params: params) }
         case ("session/cancel", .none):
             cancelled = true
+        case (_, let id?) where advertisesControls:
+            handleControl(method, id: id, params: params)
         case (_, let id?):
             fail(id, code: RPCError.methodNotFound, message: "Method not found")
         default:
             break
         }
+    }
+
+    private var capabilities: JSONValue {
+        guard scenario == "rich" else { return ["promptCapabilities": ["embeddedContext": true]] }
+        return ["promptCapabilities": ["embeddedContext": true], "loadSession": true, "sessionCapabilities": ["list": [:], "resume": [:]]]
     }
 
     private static func describeServers(_ servers: JSONValue?) -> String {
@@ -77,87 +90,7 @@ actor FakeAgent {
         }.joined(separator: ";")
     }
 
-    private func prompt(id: JSONValue, params: JSONValue) async {
-        switch scenario {
-        case "crash": await crash()
-        case "slow": await slow(id)
-        case "unknown": await unknown(id)
-        default: await happy(id, params: params)
-        }
-    }
-
-    private func happy(_ id: JSONValue, params: JSONValue) async {
-        update(["sessionUpdate": "agent_thought_chunk", "content": ["type": "text", "text": "Looking at the chart."]])
-        update(["sessionUpdate": "tool_call", "toolCallId": "t1", "title": "Read chart file", "kind": "read", "status": "in_progress"])
-        let permission = request(id: "perm-1", method: "session/request_permission", params: [
-            "sessionId": .string(Self.sessionID),
-            "toolCall": ["toolCallId": "t1", "title": "Read chart file"],
-            "options": [
-                ["optionId": "allow", "name": "Allow once", "kind": "allow_once"],
-                ["optionId": "reject", "name": "Reject", "kind": "reject_once"],
-            ],
-        ])
-        let answer = await response(to: permission, seconds: 10)
-        let chosen = answer?["result"]?["outcome"]?["optionId"]?.stringValue ?? "none"
-        update(["sessionUpdate": "tool_call_update", "toolCallId": "t1", "status": "completed", "content": [["type": "content", "content": ["type": "text", "text": "read ok"]]]])
-        update(["sessionUpdate": "plan", "entries": [
-            ["content": "Read the chart", "priority": "high", "status": "completed"],
-            ["content": "Summarise", "priority": "medium", "status": "in_progress"],
-        ]])
-        chunk("Permission chosen: \(chosen).\n")
-        var blocks: [JSONValue] = []
-        if case .array(let sent)? = params["prompt"] { blocks = sent }
-        chunk("Blocks received: \(blocks.count).\n")
-        chunk("MCP servers: \(mcpSummary)\n")
-        for block in blocks {
-            switch block["type"]?.stringValue {
-            case "text": chunk("TEXT: \(block["text"]?.stringValue ?? "")\n")
-            case "resource": chunk("RESOURCE \(block["resource"]?["uri"]?.stringValue ?? ""): \(block["resource"]?["text"]?.stringValue ?? "")\n")
-            case "resource_link": chunk("LINK \(block["uri"]?.stringValue ?? "")\n")
-            default: break
-            }
-        }
-        reply(id, ["stopReason": "end_turn"])
-    }
-
-    private func crash() async {
-        chunk("starting")
-        emit(stderr: "fake agent boom: cannot continue")
-        try? await Task.sleep(for: .milliseconds(100))
-        exit(3)
-    }
-
-    private func slow(_ id: JSONValue) async {
-        let permission = request(id: 903, method: "session/request_permission", params: [
-            "sessionId": .string(Self.sessionID),
-            "toolCall": ["toolCallId": "t9", "title": "Slow tool"],
-            "options": [["optionId": "allow", "name": "Allow", "kind": "allow_once"]],
-        ])
-        var tick = 0
-        while !cancelled {
-            tick += 1
-            chunk("tick \(tick) ")
-            try? await Task.sleep(for: .milliseconds(40))
-        }
-        let answer = await response(to: permission, seconds: 5)
-        chunk("\npermission outcome: \(answer?["result"]?["outcome"]?["outcome"]?.stringValue ?? "none")")
-        reply(id, ["stopReason": "cancelled"])
-    }
-
-    private func unknown(_ id: JSONValue) async {
-        update(["sessionUpdate": "future_update", "payload": 1])
-        update(["sessionUpdate": "usage_update", "used": 10, "size": 100])
-        emit(raw: #"{"jsonrpc":"2.0","method":"session/update","params":{"sessionId":"fake-session-1","update":{"sessionUpdate":"tool_call","title":5}}}"#)
-        emit(raw: #"{ this is not json"#)
-        let probe = request(id: 902, method: "x/unknown_request", params: [:])
-        let answer = await response(to: probe, seconds: 10)
-        let code = answer?["error"]?["code"]?.intValue.map(String.init) ?? "none"
-        update(["sessionUpdate": "agent_message_chunk", "content": ["type": "hologram"]])
-        chunk(" unknown request answered: \(code). normal reply")
-        reply(id, ["stopReason": "end_turn"])
-    }
-
-    private func response(to id: JSONValue, seconds: Double) async -> JSONValue? {
+    func response(to id: JSONValue, seconds: Double) async -> JSONValue? {
         let deadline = Date().addingTimeInterval(seconds)
         while Date() < deadline {
             if let message = responses[id.compactText] { return message }
@@ -166,36 +99,36 @@ actor FakeAgent {
         return nil
     }
 
-    private func chunk(_ text: String) {
+    func chunk(_ text: String) {
         update(["sessionUpdate": "agent_message_chunk", "content": ["type": "text", "text": .string(text)]])
     }
 
-    private func update(_ body: JSONValue) {
-        emit(["jsonrpc": "2.0", "method": "session/update", "params": ["sessionId": .string(Self.sessionID), "update": body]])
+    func update(_ body: JSONValue) {
+        emit(["jsonrpc": "2.0", "method": "session/update", "params": ["sessionId": .string(sessionID), "update": body]])
     }
 
-    private func request(id: JSONValue, method: String, params: JSONValue) -> JSONValue {
+    func request(id: JSONValue, method: String, params: JSONValue) -> JSONValue {
         emit(["jsonrpc": "2.0", "id": id, "method": .string(method), "params": params])
         return id
     }
 
-    private func reply(_ id: JSONValue, _ result: JSONValue) {
+    func reply(_ id: JSONValue, _ result: JSONValue) {
         emit(["jsonrpc": "2.0", "id": id, "result": result])
     }
 
-    private func fail(_ id: JSONValue, code: Int, message: String) {
+    func fail(_ id: JSONValue, code: Int, message: String) {
         emit(["jsonrpc": "2.0", "id": id, "error": ["code": .number(Double(code)), "message": .string(message)]])
     }
 
-    private func emit(_ message: JSONValue) {
+    func emit(_ message: JSONValue) {
         emit(raw: message.compactText)
     }
 
-    private func emit(raw line: String) {
+    func emit(raw line: String) {
         FileHandle.standardOutput.write(Data((line + "\n").utf8))
     }
 
-    private func emit(stderr line: String) {
+    func emit(stderr line: String) {
         FileHandle.standardError.write(Data((line + "\n").utf8))
     }
 }

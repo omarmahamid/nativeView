@@ -63,8 +63,31 @@ extension ToolCallContent: Decodable {
     }
 }
 
+enum ToolName {
+    private enum Key: String, CodingKey {
+        case name, meta = "_meta"
+    }
+
+    private enum MetaKey: String, CodingKey {
+        case claudeCode
+    }
+
+    private enum VendorKey: String, CodingKey {
+        case toolName
+    }
+
+    static func read(from decoder: any Decoder) -> String? {
+        guard let container = try? decoder.container(keyedBy: Key.self) else { return nil }
+        if let name = container.text(forKey: .name), !name.isEmpty { return name }
+        let meta = try? container.nestedContainer(keyedBy: MetaKey.self, forKey: .meta)
+        let vendor = try? meta?.nestedContainer(keyedBy: VendorKey.self, forKey: .claudeCode)
+        return vendor?.text(forKey: .toolName)
+    }
+}
+
 public struct ToolCall: Decodable, Sendable, Hashable {
     public let toolCallId: String
+    public let toolName: String?
     public let title: String
     public let kind: ToolKind?
     public let status: ToolCallStatus?
@@ -80,6 +103,7 @@ public struct ToolCall: Decodable, Sendable, Hashable {
     public init(from decoder: any Decoder) throws {
         let container = try decoder.container(keyedBy: Key.self)
         toolCallId = try container.decode(String.self, forKey: .toolCallId)
+        toolName = ToolName.read(from: decoder)
         title = (try? container.decodeIfPresent(String.self, forKey: .title)) ?? "Tool call"
         kind = try? container.decodeIfPresent(ToolKind.self, forKey: .kind)
         status = try? container.decodeIfPresent(ToolCallStatus.self, forKey: .status)
@@ -92,6 +116,7 @@ public struct ToolCall: Decodable, Sendable, Hashable {
 
 public struct ToolCallUpdate: Decodable, Sendable, Hashable {
     public let toolCallId: String
+    public let toolName: String?
     public let title: String?
     public let kind: ToolKind?
     public let status: ToolCallStatus?
@@ -106,6 +131,7 @@ public struct ToolCallUpdate: Decodable, Sendable, Hashable {
     public init(from decoder: any Decoder) throws {
         let container = try decoder.container(keyedBy: Key.self)
         toolCallId = try container.decode(String.self, forKey: .toolCallId)
+        toolName = ToolName.read(from: decoder)
         title = try? container.decodeIfPresent(String.self, forKey: .title)
         kind = try? container.decodeIfPresent(ToolKind.self, forKey: .kind)
         status = try? container.decodeIfPresent(ToolCallStatus.self, forKey: .status)

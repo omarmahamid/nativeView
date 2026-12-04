@@ -18,7 +18,7 @@ struct AgentPanel: View {
                 AgentNoticeView(title: "Sign in to Claude", message: message, symbol: "person.crop.circle.badge.exclamationmark", tail: [])
             case .failed(let message):
                 AgentNoticeView(title: "Claude stopped", message: message, symbol: "exclamationmark.triangle", tail: session.stderrTail)
-            case .ready, .running:
+            case .ready, .running, .loading:
                 AgentTranscriptView()
                 Divider()
                 AgentComposer()
@@ -33,36 +33,31 @@ struct AgentHeader: View {
 
     var body: some View {
         let session = model.agent.session
-        HStack(spacing: 10) {
-            VStack(alignment: .leading, spacing: 2) {
-                Text(title).font(.headline)
-                HStack(spacing: 5) {
-                    Circle().fill(tint).frame(width: 7, height: 7)
-                    Text(label).font(.caption).foregroundStyle(.secondary)
-                }
-            }
-            Spacer()
-            Button("New Session") { session.newSession() }
-                .disabled(session.phase == .stopped)
-                .help("Restart the agent with an empty conversation")
-            Button("Stop") { session.cancel() }
-                .disabled(session.phase != .running)
-                .help("Stop the current response")
-        }
-        .controlSize(.small)
-        .padding(.horizontal, 14)
-        .padding(.vertical, 10)
+        AgentHeaderBar(
+            model: HeaderModel(
+                title: session.title ?? "Claude",
+                status: Self.label(session.phase),
+                tint: Self.tint(session.phase),
+                sessions: session.capabilities.canReopenSessions ? session.facts.history : nil,
+                currentSessionID: session.sessionID,
+                canNew: session.phase != .stopped,
+                canStop: session.phase == .running,
+                canOpen: session.phase == .ready
+            ),
+            actions: HeaderActions(
+                open: { session.open($0) },
+                newSession: { session.newSession() },
+                stop: { model.agent.cancelTurn() }
+            )
+        )
+        .help(session.agentInfo.map { "\($0.displayName) \($0.version)" } ?? "Claude")
     }
 
-    private var title: String {
-        guard let info = model.agent.session.agentInfo else { return "Claude" }
-        return "\(info.displayName) \(info.version)"
-    }
-
-    private var label: String {
-        switch model.agent.session.phase {
+    static func label(_ phase: AgentPhase) -> String {
+        switch phase {
         case .stopped: "Stopped"
         case .starting: "Starting"
+        case .loading: "Opening session"
         case .ready: "Ready"
         case .running: "Working"
         case .failed: "Failed"
@@ -70,10 +65,10 @@ struct AgentHeader: View {
         }
     }
 
-    private var tint: Color {
-        switch model.agent.session.phase {
+    static func tint(_ phase: AgentPhase) -> Color {
+        switch phase {
         case .stopped: .gray
-        case .starting: .orange
+        case .starting, .loading: .orange
         case .ready: Theme.up
         case .running: .blue
         case .failed: Theme.down

@@ -3,6 +3,7 @@ import Foundation
 public enum AgentPhase: Sendable, Equatable {
     case stopped
     case starting
+    case loading
     case ready
     case running
     case failed(String)
@@ -10,7 +11,7 @@ public enum AgentPhase: Sendable, Equatable {
 
     public var isActive: Bool {
         switch self {
-        case .starting, .ready, .running: true
+        case .starting, .loading, .ready, .running: true
         case .stopped, .failed, .needsLogin: false
         }
     }
@@ -18,10 +19,20 @@ public enum AgentPhase: Sendable, Equatable {
 
 public struct PermissionPrompt: Identifiable, Sendable, Equatable {
     public let id: RequestID
+    public let toolCallId: String?
     public let title: String
     public let kind: ToolKind?
     public let input: JSONValue?
     public let options: [PermissionOption]
+
+    public init(id: RequestID, toolCallId: String? = nil, title: String, kind: ToolKind?, input: JSONValue?, options: [PermissionOption]) {
+        self.id = id
+        self.toolCallId = toolCallId
+        self.title = title
+        self.kind = kind
+        self.input = input
+        self.options = options
+    }
 
     public var denial: PermissionOption? {
         options.first { $0.kind == .rejectOnce } ?? options.first { $0.kind == .rejectAlways }

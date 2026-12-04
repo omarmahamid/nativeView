@@ -17,14 +17,14 @@ public enum ToolRegistry {
         case .getQuote:
             ToolSpec(name: tool, description: "Latest quote for one watchlist symbol. Says so when the symbol is not on the watchlist instead of inventing a price.", readOnly: true, parameters: [symbol])
         case .getBars:
-            ToolSpec(name: tool, description: "OHLCV candles for any symbol, oldest first, as CSV with a header. Works for symbols that are not on the watchlist. Optionally adds ema20, ema50, vwap and rsi14 columns.", readOnly: true, parameters: [
+            ToolSpec(name: tool, description: "OHLCV candles for any symbol, oldest first, as CSV with a header. Works for symbols that are not on the watchlist. Optionally adds the indicator columns: ema20, ema50, vwap, rsi14, bb_upper, bb_mid, bb_lower, macd, macd_signal and macd_hist.", readOnly: true, parameters: [
                 symbol,
                 interval,
                 ToolParameter(name: .limit, kind: .integer(range: ToolLimits.bars, defaultValue: ToolLimits.defaultBars), summary: "Number of most recent bars to return.", required: false),
-                ToolParameter(name: .includeIndicators, kind: .flag(defaultValue: false), summary: "Add ema20, ema50, vwap and rsi14 columns. An empty cell means the indicator has not warmed up.", required: false),
+                ToolParameter(name: .includeIndicators, kind: .flag(defaultValue: false), summary: "Add the indicator columns (ema20, ema50, vwap, rsi14, bb_upper, bb_mid, bb_lower, macd, macd_signal, macd_hist). An empty cell means the indicator has not warmed up.", required: false),
             ])
         case .getIndicators:
-            ToolSpec(name: tool, description: "Latest EMA20, EMA50, VWAP and RSI14, plus last close, period high and low and percent change over the most recent 300 bars of the interval.", readOnly: true, parameters: [symbol, interval])
+            ToolSpec(name: tool, description: "Latest EMA20, EMA50, VWAP, RSI14, Bollinger Bands (bb_upper, bb_mid, bb_lower) and MACD (macd, macd_signal, macd_hist), plus last close, period high and low and percent change over the most recent 300 bars of the interval.", readOnly: true, parameters: [symbol, interval])
         case .getChartState:
             ToolSpec(name: tool, description: "The symbol and interval currently on screen in nativeView and which chart overlays are enabled.", readOnly: true, parameters: [])
         case .showChart:

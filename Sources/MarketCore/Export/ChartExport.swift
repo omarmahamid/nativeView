@@ -2,7 +2,7 @@ import Foundation
 
 public enum ChartExport {
     public static let barHeader = "time_utc,open,high,low,close,volume"
-    public static let header = "\(barHeader),ema20,ema50,vwap,rsi14"
+    public static let header = ([barHeader] + Indicator.columns.map(\.header)).joined(separator: ",")
     public static let recentBarCount = 30
 
     public static func csv(_ series: ChartSeries, last limit: Int? = nil, indicators: Bool = true) -> String {
@@ -27,12 +27,9 @@ public enum ChartExport {
             "Chart: \(symbol.id), interval \(interval.rawValue)",
             "Bars: \(series.bars.count) from \(timestamp(first.time)) to \(timestamp(last.time))",
             "Last close: \(ExportNumber.text(last.close))",
-            "EMA20: \(cell(series.ema20, end))",
-            "EMA50: \(cell(series.ema50, end))",
-            "VWAP: \(cell(series.vwap, end))",
-            "RSI14: \(cell(series.rsi, end))",
-            "24h change: \(quote?.changeFraction.map { String(format: "%+.2f%%", $0 * 100) } ?? "unavailable")",
         ]
+        lines += Indicator.columns.map { "\($0.header.uppercased()): \(cell(series.values($0), end))" }
+        lines.append("24h change: \(quote?.changeFraction.map { String(format: "%+.2f%%", $0 * 100) } ?? "unavailable")")
         if let csvPath { lines.append("Full data: \(csvPath)") }
         lines.append("Last \(min(recentBarCount, series.bars.count)) bars:")
         return lines.joined(separator: "\n") + "\n" + csv(series, last: recentBarCount)
@@ -41,7 +38,7 @@ public enum ChartExport {
     private static func row(_ series: ChartSeries, at index: Int, indicators: Bool) -> String {
         let bar = series.bars[index]
         let cells = [bar.open, bar.high, bar.low, bar.close, bar.volume].map(ExportNumber.text)
-        let extra = indicators ? [series.ema20, series.ema50, series.vwap, series.rsi].map { cell($0, index) } : []
+        let extra = indicators ? Indicator.columns.map { cell(series.values($0), index) } : []
         return ([timestamp(bar.time)] + cells + extra).joined(separator: ",")
     }
 

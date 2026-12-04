@@ -86,7 +86,7 @@ enum ToolDispatcherChecks {
             try expectEqual(richLines.count, 4)
             try expectEqual(richLines[1], ChartExport.header)
             let cells = richLines[3].split(separator: ",", omittingEmptySubsequences: false)
-            try expectEqual(cells.count, 10)
+            try expectEqual(cells.count, ChartExport.header.split(separator: ",").count)
             try expect(cells.allSatisfy { !$0.isEmpty }, "indicators are warmed up even for a short limit: \(richLines[3])")
             try expectEqual(await host.calls.last, "bars:COINBASE:BTC-USD:5m:300")
             let defaults = try expectOK(await call(host, "get_bars", ["symbol": "US:MSFT", "interval": "1d"]), contains: ["bars: 120"])
@@ -111,7 +111,7 @@ enum ToolDispatcherChecks {
         },
         Check(name: "Chart tools show the state, switch it, and add an unknown symbol to the watchlist") {
             let host = SyntheticHost()
-            _ = try expectOK(await call(host, "get_chart_state"), contains: ["symbol: COINBASE:BTC-USD", "interval: 5m", "overlays: ema20=on ema50=off vwap=off volume=on rsi14=off"])
+            _ = try expectOK(await call(host, "get_chart_state"), contains: ["symbol: COINBASE:BTC-USD", "interval: 5m", "overlays: ema20=on ema50=off vwap=off rsi14=off bollinger=off macd=off volume=on"])
             let switched = try expectOK(await call(host, "show_chart", ["symbol": "COINBASE:ETH-USD", "interval": "1h"]), contains: ["Now showing COINBASE:ETH-USD at 1h.", "symbol: COINBASE:ETH-USD", "interval: 1h"])
             try expect(!switched.contains("Added"), "ETH was already on the watchlist")
             _ = try expectOK(await call(host, "show_chart", ["symbol": "COINBASE:SOL-USD"]), contains: ["Now showing COINBASE:SOL-USD at 1h.", "Added COINBASE:SOL-USD to the watchlist."])

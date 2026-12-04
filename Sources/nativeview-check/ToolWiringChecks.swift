@@ -9,13 +9,11 @@ enum ToolWiringChecks {
             try expectEqual(lines.count, 5)
             try expectEqual(lines[0], ChartExport.barHeader)
             try expect(lines.allSatisfy { $0.split(separator: ",", omittingEmptySubsequences: false).count == 6 }, "six cells per row")
-            try expectEqual(ChartExport.header, "\(ChartExport.barHeader),ema20,ema50,vwap,rsi14")
+            try expectEqual(ChartExport.header, "\(ChartExport.barHeader),ema20,ema50,vwap,rsi14,bb_upper,bb_mid,bb_lower,macd,macd_signal,macd_hist")
         },
         Check(name: "Agent guide template mentions the tools, replaces the phase 1 template and keeps user edits") {
-            try expect(AgentWorkspace.guide.hasPrefix(AgentWorkspace.phaseOneGuide), "new guide extends the old one")
-            let added = AgentWorkspace.guide.dropFirst(AgentWorkspace.phaseOneGuide.count).split(separator: "\n", omittingEmptySubsequences: true)
-            try expectEqual(added.count, 2)
-            for expected in ["nativeview", "get_bars", "preferred way", "show_chart", "create_alert", "delete_alert"] {
+            try expect(AgentWorkspace.phaseTwoGuide.hasPrefix(AgentWorkspace.phaseOneGuide), "the phase 2 guide extends the phase 1 guide")
+            for expected in ["nativeview", "get_bars", "preferred way", "show_chart", "create_alert", "delete_alert", "bb_upper", "bb_mid", "bb_lower", "macd", "macd_signal", "macd_hist"] {
                 try expect(AgentWorkspace.guide.contains(expected), "guide mentions \(expected)")
             }
             let root = try temporaryDirectory()
@@ -36,6 +34,17 @@ enum ToolWiringChecks {
             try expectEqual(try String(contentsOf: edited.guideFile, encoding: .utf8), mine)
             try legacy.prepare()
             try expectEqual(try String(contentsOf: legacy.guideFile, encoding: .utf8), AgentWorkspace.guide)
+            let phaseTwo = AgentWorkspace(root: root.appendingPathComponent("phase-two"))
+            try FileManager.default.createDirectory(at: phaseTwo.root, withIntermediateDirectories: true)
+            try Data(AgentWorkspace.phaseTwoGuide.utf8).write(to: phaseTwo.guideFile)
+            try phaseTwo.prepare()
+            try expectEqual(try String(contentsOf: phaseTwo.guideFile, encoding: .utf8), AgentWorkspace.guide)
+            let editedPhaseTwo = AgentWorkspace(root: root.appendingPathComponent("edited-phase-two"))
+            try FileManager.default.createDirectory(at: editedPhaseTwo.root, withIntermediateDirectories: true)
+            let notes = AgentWorkspace.phaseTwoGuide + "\nmy own line\n"
+            try Data(notes.utf8).write(to: editedPhaseTwo.guideFile)
+            try editedPhaseTwo.prepare()
+            try expectEqual(try String(contentsOf: editedPhaseTwo.guideFile, encoding: .utf8), notes)
         },
         Check(name: "Agent session passes mcpServers to session/new and shows the launch notice, also after a new session") {
             let workspace = try temporaryDirectory()

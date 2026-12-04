@@ -52,12 +52,17 @@ public enum SessionUpdate: Sendable, Hashable {
     case toolCallUpdate(ToolCallUpdate)
     case plan([PlanEntry])
     case notice(severity: NoticeSeverity, title: String)
+    case availableCommands([AgentCommand])
+    case currentMode(String)
+    case configOptions([ConfigOption])
+    case sessionInfo(title: String?)
+    case usage(ContextUsage)
     case unknown(String)
 }
 
 extension SessionUpdate: Decodable {
     private enum Key: String, CodingKey {
-        case sessionUpdate, content, entries, severity, title
+        case sessionUpdate, content, entries, severity, title, availableCommands, currentModeId, configOptions
     }
 
     public init(from decoder: any Decoder) throws {
@@ -81,6 +86,16 @@ extension SessionUpdate: Decodable {
                 severity: (try? container.decodeIfPresent(NoticeSeverity.self, forKey: .severity)) ?? .info,
                 title: try container.decode(String.self, forKey: .title)
             )
+        case "available_commands_update":
+            self = .availableCommands(container.lossy(AgentCommand.self, forKey: .availableCommands))
+        case "current_mode_update":
+            self = .currentMode(try container.decode(String.self, forKey: .currentModeId))
+        case "config_option_update":
+            self = .configOptions(container.lossy(ConfigOption.self, forKey: .configOptions))
+        case "session_info_update":
+            self = .sessionInfo(title: container.text(forKey: .title))
+        case "usage_update":
+            self = .usage(try ContextUsage(from: decoder))
         default:
             self = .unknown(kind)
         }

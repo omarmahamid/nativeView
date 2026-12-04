@@ -18,16 +18,23 @@ extension AppModel {
         inspector = inspector == panel ? .none : panel
     }
 
-    func sendToAgent(_ text: String) {
-        let trimmed = text.trimmingCharacters(in: .whitespacesAndNewlines)
-        guard !trimmed.isEmpty else { return }
+    func submitToAgent() {
+        guard let submission = agent.composer.submit() else { return }
+        if !sendToAgent(submission) { agent.composer.restore(submission.text) }
+    }
+
+    func analyzeChartWithAgent() {
+        guard agentChartLabel != nil else { return }
+        _ = sendToAgent(ComposerState.analysis())
+        agent.composer.attachChart = false
+    }
+
+    @discardableResult
+    func sendToAgent(_ submission: ComposerState.Submission) -> Bool {
         let attachment = publishAgentWorkspace()
-        let blocks = AgentPrompt.blocks(
-            text: trimmed,
-            attachment: agent.includeChart ? attachment : nil,
-            embeddedContext: agent.session.supportsEmbeddedContext
-        )
-        agent.session.send(blocks, display: trimmed)
+        let blocks = AgentPrompt.blocks(for: submission, attachment: attachment, embeddedContext: agent.session.supportsEmbeddedContext)
+        let attached = submission.attachChart && attachment != nil
+        return agent.session.send(blocks, display: submission.text, attachment: attached ? agentChartLabel : nil)
     }
 
     private func publishAgentWorkspace() -> PromptAttachment? {

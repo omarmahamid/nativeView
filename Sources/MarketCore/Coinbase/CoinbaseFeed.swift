@@ -4,12 +4,12 @@ public struct CoinbaseFeed: MarketFeed {
     public let venue = Venue.coinbase
     private let session: URLSession
     private let socketURL: URL
-    private let restBase: URL
+    private let restBase: String
 
     public init(
         session: URLSession = .shared,
         socketURL: URL = URL(string: "wss://ws-feed.exchange.coinbase.com")!,
-        restBase: URL = URL(string: "https://api.exchange.coinbase.com")!
+        restBase: String = CoinbaseRequests.defaultBase
     ) {
         self.session = session
         self.socketURL = socketURL
@@ -39,10 +39,10 @@ public struct CoinbaseFeed: MarketFeed {
         }
     }
 
-    public func bars(ticker: String, interval: BarInterval, limit: Int) async throws -> [Bar] {
-        var components = URLComponents(url: restBase.appendingPathComponent("products/\(ticker)/candles"), resolvingAgainstBaseURL: false)
-        components?.queryItems = [URLQueryItem(name: "granularity", value: String(Int(interval.seconds)))]
-        guard let url = components?.url else { throw FeedError.malformed("candles url") }
+    public func bars(ticker: String, interval: BarInterval, limit: Int, before: Date?) async throws -> [Bar] {
+        guard let url = CoinbaseRequests.candlesURL(base: restBase, ticker: ticker, interval: interval, limit: limit, before: before) else {
+            throw FeedError.malformed("candles url")
+        }
         let data = try await HTTPFetch.data(for: HTTPFetch.request(url), session: session)
         return Array(try CoinbaseParser.bars(from: data).suffix(max(limit, 0)))
     }

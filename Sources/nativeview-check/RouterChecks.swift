@@ -35,7 +35,7 @@ struct GaugedFeed: MarketFeed {
         }
     }
 
-    func bars(ticker: String, interval: BarInterval, limit: Int) async throws -> [Bar] { [] }
+    func bars(ticker: String, interval: BarInterval, limit: Int, before: Date?) async throws -> [Bar] { [] }
 }
 
 actor StatusLog: RouterSink {

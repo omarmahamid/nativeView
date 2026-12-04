@@ -4,6 +4,12 @@ public enum AlertDirection: String, Codable, Sendable, CaseIterable, Hashable {
     case above, below
 }
 
+extension AlertDirection {
+    public static func automatic(target: Double, last: Double) -> AlertDirection {
+        target >= last ? .above : .below
+    }
+}
+
 public enum AlertState: Codable, Sendable, Equatable {
     case armed
     case fired(at: Date)
