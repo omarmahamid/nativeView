@@ -48,13 +48,16 @@ Type `/` at the start of the message field to open the command list. Keep typing
 
 ## Sessions and history
 
-A session is one conversation. The top of the panel shows its title, a status dot, and three controls:
+A session is one conversation, and each one lives in its own tab at the top of the panel. Click a tab to switch, click the **+** to start a new conversation in a new tab, and click the **x** on a tab to close it. Your other tabs keep going while you work in one.
 
-- The clock button lists your earlier sessions. Click one to reopen it with its full history.
-- **New Session** starts an empty conversation. Use it when you change topic, so Claude does not carry old context into the new question.
+Your tabs and conversations survive a restart. When you open Tickwise again, the tabs are where you left them, and the conversation you were in reopens with its full history. A conversation in another tab reopens when you click its tab.
+
+Below the tabs, the panel shows the conversation's title, a status dot, and two controls:
+
+- The clock button lists your earlier sessions. Click one to reopen it with its full history. If it is already open in a tab, you jump to that tab. Otherwise it opens in a new one.
 - **Stop** ends the reply Claude is writing, the same as ++esc++.
 
-When you start Claude, **Resume last session** reopens the conversation you had last.
+Start a new tab when you change topic, so Claude does not carry old context into the new question.
 
 Claude Code keeps the history, not Tickwise. The clock button appears only when your Claude Code can list earlier sessions.
 

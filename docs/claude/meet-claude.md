@@ -30,7 +30,7 @@ You do not need any of this for charts and alerts. The rest of Tickwise works wi
 2. Click **Start Claude**.
 3. Wait for the status under the title to change from **Starting** to **Ready**. The first start can take a minute, because Tickwise downloads a small helper.
 
-If you chatted before, the panel also offers **Resume last session**, which reopens your previous conversation.
+If you chatted before, your conversations come back as tabs when you reopen the panel, and the one you were in reopens by itself.
 
 If the panel says **Sign in to Claude**, open Terminal, run `claude /login`, then click **Retry**. For other problems, see the [FAQ](../faq.md#the-claude-panel-says-sign-in-or-claude-stopped).
 
