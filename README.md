@@ -1,106 +1,131 @@
-# nativeView
+<div align="center">
 
-A native macOS market-charting app in SwiftUI that replaces the TradingView desktop app for personal use. Every price provider is normalized into one `Quote` and one `Bar` type inside `MarketCore` before the UI sees it, so providers can be swapped without touching a view.
+<h1>nativeView</h1>
 
-- Watchlist with live prices and percent change, per-venue feed status, add and remove symbols.
-- Chart (Swift Charts, bar-index axis so closed markets leave no gaps), intervals 1m to 1d, candles or close line.
-  - Axis labels show times with the date at every day change (daily charts show months and the year), all in your local time zone.
-  - Hover for a crosshair with price and time tags and an OHLC readout with the bar's change percent. A last-price line and tag follow the live ticks, and the visible high and low are marked.
-  - Scroll horizontally (or shift-scroll) to pan, pinch or command-scroll to zoom between 20 bars and everything loaded, anchored at the pointer. The price axis rescales to the visible bars and a Latest button jumps back to the newest bar.
-  - Panning to the left edge loads the next older page of bars (300 per page, cached in `bars.sqlite`) up to 2,000 loaded bars.
-  - Indicators menu: EMA 20, EMA 50, VWAP, Bollinger Bands (20, 2), Volume, RSI 14, MACD (12, 26, 9). The enabled set and the chart style are remembered.
-  - Alerts for the symbol are dashed lines with a bell tag (fired ones are dimmed). Right-click the price pane to add an alert at the pointer price.
-- Price alerts (above or below) with in-app banner and system notification. Add Symbol accepts a bare ticker: a dash (BTC-USD) means Coinbase, anything else is a US equity, and `VENUE:TICKER` still works.
-- Venues: Coinbase Exchange (crypto, keyless) and Alpaca IEX (US equities, needs a free key).
+<p><strong>Charts for crypto and US stocks on your Mac, with Claude right next to them.</strong></p>
 
-No third-party dependencies. Requires macOS 14+ and Swift 6 (Command Line Tools are enough, Xcode is not needed).
+<p>
+<img alt="macOS 14 or later" src="https://img.shields.io/badge/macOS-14%2B-111111?logo=apple&logoColor=white">
+<img alt="Apple Silicon" src="https://img.shields.io/badge/Apple_Silicon-M1_and_later-111111">
+<a href="https://omarmahamid.github.io/nativeView/"><img alt="Documentation" src="https://img.shields.io/badge/docs-read_the_guide-0A84FF"></a>
+</p>
 
-## Build, run, bundle, check
+<p>
+<a href="https://github.com/omarmahamid/nativeView/releases/latest/download/nativeView.dmg"><img alt="Download for Mac" src="https://img.shields.io/badge/Download_for_Mac-.dmg-0A84FF?style=for-the-badge&logo=apple&logoColor=white"></a>
+&nbsp;
+<a href="https://omarmahamid.github.io/nativeView/"><img alt="Read the docs" src="https://img.shields.io/badge/Read_the_docs-guide_for_traders-333333?style=for-the-badge"></a>
+</p>
 
-```sh
-swift build                          # debug build
-swift run nativeView                 # run the app from the shell
-Scripts/bundle.sh                    # release build to build/nativeView.app, ad-hoc signed
-open build/nativeView.app
-swift run nativeview-check           # offline, deterministic checks (exit 0 on success)
-swift run nativeview-check --live    # live Coinbase checks, needs network
-swift run nativeView --snapshot DIR  # render fixed scenes offscreen to PNGs in DIR, then exit
-```
+</div>
 
-`--snapshot DIR` needs no network, Keychain or window. It draws every chart scene (intraday and daily axes, all indicators, line style, hover, zoom, alerts, sub-dollar price), the Claude Markdown transcript, the Claude panel (casual chat, tool rows with an expanded one, a pending permission, the slash menu, the status line, an agent that advertises nothing) and the Add Symbol sheet from seeded synthetic data, in light and dark, at 2x. Menus are drawn as plain labels because ImageRenderer cannot draw them.
+<p align="center">
+<img alt="The nativeView window with a watchlist of crypto and US stocks on the left and a live five-minute Bitcoin chart on the right" src="docs/assets/screenshots/hero.png" width="900">
+</p>
 
-There is no test target because XCTest is absent and Swift Testing runs nothing with Command Line Tools only. `nativeview-check` is the test suite.
+nativeView is a native Mac app for watching markets. It streams live prices for crypto and US stocks, draws candlestick charts with the indicators traders use most, and fires price alerts. A Claude panel sits beside the chart. You can ask it about what you see, and it can look up prices, candles and indicators in the app on its own, switch your chart, and set alerts for you.
 
-## Claude panel
+There is no account, no cloud and no telemetry. Your watchlist, alerts and price history stay on your Mac.
 
-The sparkles button next to the bell opens a panel that talks to Claude over the Agent Client Protocol (ACP, version 1). Press Start Claude and nativeView runs the ACP adapter (`npx -y @agentclientprotocol/claude-agent-acp` by default) through your login shell (`/bin/zsh -lic`), so it finds node the way your terminal does and reuses your existing Claude Code login. If you are signed out, run `claude /login` in Terminal and press Retry. The first start can take a minute while npx downloads the adapter. Change the command in Settings, Agent.
+## A quick tour
 
-It is a plain chat, laid out like Claude Code: one column, your message as a tinted `>` line, Claude's reply as Markdown, one quiet line per tool call (click it for the input fields and the output). Messages carry only what you type. Say "whats up ?" and you get a casual answer.
+### Live charts
 
-- Chart context is explicit. The paperclip Chart button in the status line attaches the chart on screen (summary, last 30 bars, CSV link) to your next message only and switches itself off. The wand button, or `/analyze` in the slash menu, sends a fixed analysis prompt with the chart attached.
-- Claude reaches live data itself through the `nativeview` MCP tools (below). The workspace `~/Library/Application Support/nativeView/agent-workspace/` is also the session's working directory. Every send rewrites `market.json` and `charts/<VENUE>_<TICKER>_<interval>.csv` there as a fallback, and `CLAUDE.md` tells Claude to chat naturally and use the tools first. `CLAUDE.md` is replaced only while it still equals an earlier shipped version, so your edits are kept.
-- Composer: Return sends, Shift-Return inserts a line break at the cursor, Up in an empty field recalls the previous prompt, Escape cancels a running turn. You can keep typing while Claude works, Return queues the message and it goes out when the turn ends (Escape hands queued messages back to the field). `/` opens the agent's slash commands, filtered as you type.
-- A permission request is one inline row under the tool line. Return picks the first allow-once option (the first allow option if there is none), Escape the first reject option.
-- The status line under the composer shows model, effort and permission mode as small menus, context usage on the right, and cost only when the agent reports it. The header shows the session title and a menu of earlier sessions for this workspace. Your last model, effort and mode are re-applied to each new session while the agent still offers them, and Resume last session reopens the previous conversation.
+Choose candles or a line, on 1 minute, 5 minute, 15 minute, 1 hour or daily candles. Hover for a crosshair with the exact price and time. Scroll back and older history loads on its own, up to 2,000 candles. Pinch to zoom, and click **Latest** to jump back to now. The visible high and low are marked, and stock charts leave no gaps for nights and weekends.
 
-Everything except the chat itself is driven by what the agent advertises. No model list is built in. A control appears only when the agent offers it:
+<p align="center">
+<picture>
+  <source media="(prefers-color-scheme: dark)" srcset="docs/assets/screenshots/chart-crosshair-dark.png">
+  <img alt="An hourly chart with the crosshair over one candle, showing its open, high, low and close above the chart" src="docs/assets/screenshots/chart-crosshair-light.png" width="820">
+</picture>
+<br><sub>The crosshair on an hourly chart. Sample data.</sub>
+</p>
 
-- Model, effort, mode: session config options with the categories `model`, `thought_level` and `mode` (set with `session/set_config_option`), or the plain `modes` list (`session/set_mode`). Any other select or boolean option goes into a "More" menu and anything else is ignored.
-- Slash commands: `available_commands_update`. Title: `session_info_update`. Usage and cost: `usage_update`.
-- Earlier sessions: `session/list`, reopened with `session/load` (replays the history into the transcript) or `session/resume` (no replay). Without the list capability there is no sessions menu.
+### Seven indicators, one menu
 
-## MCP tools
+nativeView has EMA 20, EMA 50, VWAP, Bollinger Bands (20, 2), Volume, RSI 14 and MACD (12, 26, 9). Turn them on from the **Indicators** menu. Each one has a legend with its current value, or its value under your pointer.
 
-```
-Claude  <-- MCP over stdio -->  nativeview-mcp (thin, stateless)  <-- JSON lines, Unix socket -->  nativeView app
-```
+<p align="center">
+<picture>
+  <source media="(prefers-color-scheme: dark)" srcset="docs/assets/screenshots/chart-indicators-dark.png">
+  <img alt="A chart with EMA 20, EMA 50, VWAP and Bollinger Bands on price, and Volume, RSI and MACD panes below" src="docs/assets/screenshots/chart-indicators-light.png" width="820">
+</picture>
+<br><sub>All seven indicators at once. Sample data.</sub>
+</p>
 
-The app owns the feeds, the Alpaca key, the bar cache, the quotes, the alerts and the chart. `nativeview-mcp` holds no data, no credentials and no network access: it turns each MCP tool call into one request on the app's socket (`tools.sock`, or `$NATIVEVIEW_SOCKET`) and relays the answer. nativeView must be running, otherwise every tool returns "nativeView is not running. Open the app and try again."
+### Alerts you can see
 
-- `get_watchlist`: every watchlist symbol with latest price, quote time, change fraction and feed status per venue.
-- `get_quote(symbol)`: latest quote for one watchlist symbol, or a plain statement that it is not on the watchlist.
-- `get_bars(symbol, interval, limit, include_indicators)`: CSV candles (with the same indicator columns as the chart export when asked), oldest first, for any symbol. Interval is 1m, 5m, 15m, 1h or 1d, limit is 1 to 300 (default 120). Served by the app's own feed and written to the bar cache.
-- `get_indicators(symbol, interval)`: latest EMA 20, EMA 50, VWAP, RSI 14, Bollinger Bands, MACD, last close, period high and low, percent change over the last 300 bars.
-- `get_chart_state`: the symbol and interval on screen and which overlays are on.
-- `show_chart(symbol, interval?)`: put a symbol on screen, adding it to the watchlist if absent, and optionally switch the interval. Changes the app.
-- `list_alerts`: every alert rule with its state.
-- `create_alert(symbol, direction, price)`: above or below, symbol must be on the watchlist. Changes the app.
-- `delete_alert(id)`: remove one alert. Changes the app.
+Set an alert above or below a price, or right-click the chart at a level. Alerts show on the chart as dashed lines. When one fires, you get a banner in the app and a Mac notification.
 
-Symbols are `VENUE:TICKER`, for example `COINBASE:BTC-USD` or `US:AAPL`. US symbols need the Alpaca key in the app, and the tools say so when it is missing.
+<p align="center">
+<picture>
+  <source media="(prefers-color-scheme: dark)" srcset="docs/assets/screenshots/chart-alerts-dark.png">
+  <img alt="A chart with an orange alert line above the price and a dimmed alert line that already fired below it" src="docs/assets/screenshots/chart-alerts-light.png" width="820">
+</picture>
+<br><sub>An armed alert in orange and a fired one in grey. Sample data.</sub>
+</p>
 
-The Claude panel gets the server automatically: every session starts with one stdio MCP entry that points at the `nativeview-mcp` binary next to the app executable (`Scripts/bundle.sh` copies it into `Contents/MacOS/`). If the binary is missing the panel shows a notice and the session still starts. For terminal Claude Code, run this once (Settings, Agent shows the exact path with a copy button):
+## Talk to Claude about your chart
 
-```sh
-claude mcp add nativeview -- "/path/to/nativeView.app/Contents/MacOS/nativeview-mcp"
-```
+Click the sparkles button and Claude opens in a panel beside the chart. It runs your own Claude Code with your own Claude login, so there is nothing new to sign up for.
 
-`swift run nativeview-check` also runs the real `nativeview-mcp` binary against a synthetic host, so it rebuilds that binary first.
+- **Chat freely.** Ask about a move, a pattern or an indicator. Your message carries only what you type.
+- **Show it the chart.** Switch on **Chart** and the chart on screen goes with your next message. Or click **Analyze this chart** for a full read of trend, momentum, support and resistance in one click.
+- **Let it look things up.** Claude can scan your watchlist, pull price history and indicator values for any symbol, check your alerts, and see what is on your screen. Every step shows as a line in the conversation.
+- **Let it act, when you ask.** Claude can switch the chart you are looking at and create or delete alerts. Claude Code asks your permission before it runs a tool, depending on the mode you choose.
+- **Pick your model.** Model, effort and permission menus, slash commands, past conversations and context usage appear whenever your Claude Code offers them.
 
-## Where data is stored
+<table>
+<tr>
+<td width="50%" valign="top">
+<picture>
+  <source media="(prefers-color-scheme: dark)" srcset="docs/assets/screenshots/claude-reply-dark.png">
+  <img alt="A Claude reply with a trend summary, a support level and a list of things to check" src="docs/assets/screenshots/claude-reply-light.png">
+</picture>
+<br><sub>Short, formatted answers. This sample reply is drawn from fixed text, not a live market.</sub>
+</td>
+<td width="50%" valign="top">
+<picture>
+  <source media="(prefers-color-scheme: dark)" srcset="docs/assets/screenshots/claude-tools-dark.png">
+  <img alt="The Claude panel fetching daily Apple candles, with one line per step" src="docs/assets/screenshots/claude-tools-light.png">
+</picture>
+<br><sub>One line per step. Click a line to see what came back. Sample data.</sub>
+</td>
+</tr>
+</table>
 
-`~/Library/Application Support/nativeView/`
+Things you can ask:
 
-- `bars.sqlite`: cached candles, keyed by symbol, interval and time.
-- `watchlist.json`: the watchlist.
-- `alerts.json`: alert rules.
-- `agent-workspace/`: fallback files Claude can read, rewritten on every message.
-- `tools.sock`: the Unix socket the MCP server talks to while the app runs (mode 0600, removed on quit).
+> Analyze this chart. Where are support and resistance?
 
-The Alpaca key lives in the macOS Keychain under the service `com.nativeview.alpaca`.
+> Which coins on my watchlist are above their 50 EMA on the hourly?
 
-## Add an Alpaca key
+> Set an alert if NVDA falls below 140.
 
-1. Create a free Alpaca account and generate a paper or live API key id and secret.
-2. Open nativeView, Settings (Cmd+,), enter the key id and secret, Save to Keychain.
-3. US symbols reconnect on their own. Clear removes the key from the Keychain.
+More in the [prompt ideas](https://omarmahamid.github.io/nativeView/claude/prompt-ideas/).
 
-Without a key, US symbols show "Add an Alpaca key in Settings" instead of a chart.
+You can also give Claude Code in your terminal the same nativeView abilities with one command from Settings, through its [MCP](https://omarmahamid.github.io/nativeView/claude/terminal/) tool support.
 
-## Not built
+To use Claude you need Claude Code and Node.js installed on your Mac, and a Claude subscription or API account. Every message uses your own plan.
 
-- Binance: blocked (HTTP 451) from the build machine, so there is no adapter.
-- Polygon: planned, not implemented.
-- Alerts only evaluate while the app is running.
-- Free feeds are single-venue (Alpaca IEX is a slice of US volume) and for personal use. Check each provider's terms before anything else.
-- Coinbase and Alpaca return at most 300 bars per request, so the chart pages older history 300 bars at a time up to 2,000 bars, and the MCP tools stay at 300. No drawing tools, no multi-chart layouts, no app icon.
+## Get started in three steps
+
+1. **Download** [nativeView.dmg](https://github.com/omarmahamid/nativeView/releases/latest/download/nativeView.dmg) and drag nativeView into Applications.
+2. **Open it.** The app is not signed or notarized by Apple, so macOS blocks the first launch. Allow it once in **System Settings > Privacy & Security > Open Anyway**. On macOS 14 you can also right-click the app and choose **Open**. [Step-by-step guide](https://omarmahamid.github.io/nativeView/get-started/install/).
+3. **Add your symbols.** Crypto is live right away, with no account. Click **+** and type a ticker such as `AMD` or `BTC-EUR`. For US stocks, add a free [Alpaca](https://alpaca.markets) API key in Settings. For Claude, click the sparkles button and **Start Claude**.
+
+## Good to know
+
+- **Mac only.** Apple Silicon and macOS 14 or later.
+- **Unsigned app.** You approve the first launch of each new version. If you saved an Alpaca key, macOS asks once per version to let nativeView read it from your Keychain.
+- **Free data feeds.** Crypto comes from Coinbase and US stocks from Alpaca's free IEX feed. Each covers a single venue and is for personal use, so prices can differ slightly from your broker's.
+- **Alerts need the app open.** They fire only while nativeView is running.
+- **A charting app, not a trading app.** No order entry or broker connection, no drawing tools, no multi-chart layouts, no log scale, no options data, and seven indicators.
+- **Stays on your Mac.** Nothing leaves your Mac except requests to Coinbase, Alpaca and, when you use it, your own Claude.
+
+Curious how it works inside? Read [Under the hood](https://omarmahamid.github.io/nativeView/under-the-hood/architecture/).
+
+---
+
+<sub>nativeView and Claude help you look at markets and talk through what you see. Nothing here is investment advice.</sub>
+
+<sub>nativeView is an independent project. It is not affiliated with or endorsed by Anthropic, Coinbase or Alpaca.</sub>

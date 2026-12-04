@@ -1,0 +1,99 @@
+site_name: nativeView
+site_description: A native Mac charting app for crypto and US stocks, with Claude built in.
+site_url: https://omarmahamid.github.io/nativeView/
+repo_url: https://github.com/omarmahamid/nativeView
+repo_name: omarmahamid/nativeView
+edit_uri: ""
+copyright: nativeView is an independent project. It is not affiliated with or endorsed by Anthropic, Coinbase or Alpaca. Nothing on this site is investment advice.
+
+theme:
+  name: material
+  language: en
+  icon:
+    logo: material/chart-line
+    repo: fontawesome/brands/github
+  palette:
+    - media: "(prefers-color-scheme: light)"
+      scheme: default
+      primary: white
+      accent: blue
+      toggle:
+        icon: material/weather-night
+        name: Switch to dark mode
+    - media: "(prefers-color-scheme: dark)"
+      scheme: slate
+      primary: black
+      accent: blue
+      toggle:
+        icon: material/weather-sunny
+        name: Switch to light mode
+  features:
+    - navigation.tabs
+    - navigation.tabs.sticky
+    - navigation.sections
+    - navigation.top
+    - navigation.footer
+    - search.suggest
+    - search.highlight
+    - content.tabs.link
+    - content.code.copy
+    - toc.follow
+
+extra_css:
+  - assets/extra.css
+
+plugins:
+  - search
+
+markdown_extensions:
+  - admonition
+  - attr_list
+  - md_in_html
+  - tables
+  - toc:
+      permalink: true
+  - pymdownx.details
+  - pymdownx.keys
+  - pymdownx.tabbed:
+      alternate_style: true
+  - pymdownx.superfences:
+      custom_fences:
+        - name: mermaid
+          class: mermaid
+          format: !!python/name:pymdownx.superfences.fence_code_format
+  - pymdownx.highlight:
+      anchor_linenums: true
+  - pymdownx.inlinehilite
+  - pymdownx.emoji:
+      emoji_index: !!python/name:material.extensions.emoji.twemoji
+      emoji_generator: !!python/name:material.extensions.emoji.to_svg
+
+validation:
+  omitted_files: warn
+  absolute_links: warn
+  unrecognized_links: warn
+  anchors: warn
+
+nav:
+  - Home: index.md
+  - Get started:
+      - Install: get-started/install.md
+      - Your first chart: get-started/first-chart.md
+      - Add US stocks: get-started/us-stocks.md
+  - Charts:
+      - Reading the chart: charts/reading-the-chart.md
+      - Indicators: charts/indicators.md
+      - Alerts: charts/alerts.md
+  - Claude:
+      - Meet Claude in nativeView: claude/meet-claude.md
+      - What Claude can do: claude/what-claude-can-do.md
+      - Prompt ideas: claude/prompt-ideas.md
+      - Models, modes and sessions: claude/models-modes-sessions.md
+      - Use nativeView from the terminal: claude/terminal.md
+      - Good habits and limits: claude/good-habits.md
+  - Your data: privacy.md
+  - Under the hood:
+      - System architecture: under-the-hood/architecture.md
+      - Build from source: under-the-hood/build-from-source.md
+      - Tool reference: under-the-hood/tool-reference.md
+  - FAQ: faq.md
