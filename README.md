@@ -19,7 +19,10 @@
 </div>
 
 <p align="center">
-<img alt="The Tickwise window with a watchlist of crypto and US stocks on the left and a live five-minute Bitcoin chart on the right" src="docs/assets/screenshots/hero.png" width="900">
+<picture>
+  <source media="(prefers-color-scheme: dark)" srcset="docs/assets/screenshots/hero-dark.png">
+<img alt="The Tickwise window with a watchlist of crypto and US stocks on the left and a live candlestick chart on the right" src="docs/assets/screenshots/hero.png" width="900">
+</picture>
 </p>
 
 Tickwise is a native Mac app for watching markets. It streams live prices for crypto and US stocks, draws candlestick charts with the indicators traders use most, and fires price alerts. A Claude panel sits beside the chart. You can ask it about what you see, and it can look up prices, candles and indicators in the app on its own, switch your chart, and set alerts for you.

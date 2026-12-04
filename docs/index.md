@@ -16,11 +16,14 @@ hide:
 
 <p class="nv-requirements">macOS 14 or later on an Apple Silicon Mac</p>
 
+<p class="nv-pills"><span>No account</span><span>Stays on your Mac</span><span>Light and dark</span><span>Claude built in</span></p>
+
 </div>
 
-<figure markdown="span">
-  ![The Tickwise window with a watchlist of crypto and US stocks on the left and a live five-minute Bitcoin chart on the right](assets/screenshots/hero.png)
-  <figcaption>The real app on a live Bitcoin chart. Crypto and US stocks share one watchlist.</figcaption>
+<figure class="nv-shot" markdown="span">
+  ![The Tickwise window with a watchlist of crypto and US stocks on the left and a live candlestick chart on the right](assets/screenshots/hero.png#only-light)
+  ![The Tickwise window in dark mode with a watchlist of crypto and US stocks on the left and a live candlestick chart on the right](assets/screenshots/hero-dark.png#only-dark)
+  <figcaption>The real app on a live chart. Crypto and US stocks share one watchlist.</figcaption>
 </figure>
 
 ## What you get
