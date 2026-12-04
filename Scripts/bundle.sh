@@ -4,8 +4,8 @@ set -euo pipefail
 root="$(cd "$(dirname "${BASH_SOURCE[0]}")/.." && pwd)"
 cd "$root"
 
-app="$root/build/Tickwise.app"
-version="0.1.0"
+app="${TICKWISE_APP:-$root/build/Tickwise.app}"
+version="0.2.2"
 
 swift build -c release --product Tickwise
 swift build -c release --product tickwise-mcp

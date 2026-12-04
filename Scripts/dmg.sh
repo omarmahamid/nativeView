@@ -4,7 +4,7 @@ set -euo pipefail
 root="$(cd "$(dirname "${BASH_SOURCE[0]}")/.." && pwd)"
 cd "$root"
 
-app="$root/build/Tickwise.app"
+app="${TICKWISE_APP:-$root/build/Tickwise.app}"
 dmg="$root/build/Tickwise.dmg"
 staging="$root/build/dmg-staging"
 partial="$root/build/Tickwise.partial.dmg"
