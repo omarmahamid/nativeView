@@ -9,10 +9,6 @@ struct AgentStartView: View {
             Button("Start Claude") { model.agent.start() }
                 .buttonStyle(.borderedProminent)
                 .controlSize(.large)
-            if model.agent.canResumeLast {
-                Button("Resume last session") { model.agent.resumeLast() }
-                    .controlSize(.small)
-            }
             Text("Runs the Claude ACP adapter and uses your existing Claude Code login.")
                 .font(.caption)
                 .foregroundStyle(.secondary)

@@ -112,15 +112,9 @@ struct AgentEmptyView: View {
     @Environment(AppModel.self) private var model
 
     var body: some View {
-        VStack(spacing: 10) {
-            Text("Ask anything. Type / for commands.")
-                .font(.callout)
-                .foregroundStyle(.secondary)
-            if model.agent.canResumeLast && model.agent.session.capabilities.canReopenSessions {
-                Button("Resume last session") { model.agent.resumeLast() }
-                    .controlSize(.small)
-            }
-        }
+        Text("Ask anything. Type / for commands.")
+            .font(.callout)
+            .foregroundStyle(.secondary)
         .frame(maxWidth: .infinity)
         .padding(.top, 60)
     }

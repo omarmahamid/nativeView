@@ -6,6 +6,10 @@ struct AgentSceneView: View {
 
     var body: some View {
         VStack(spacing: 0) {
+            if let tabs = scene.tabs {
+                AgentTabStrip(model: tabs, offscreen: true)
+                Divider()
+            }
             AgentHeaderBar(model: scene.header, offscreen: true)
             Divider()
             VStack(alignment: .leading, spacing: 0) {

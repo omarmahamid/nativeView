@@ -13,6 +13,7 @@ struct AgentScene {
     var draft = ""
     var slash: [SlashEntry] = []
     let status: StatusLineModel
+    var tabs: TabStripModel?
 }
 
 enum AgentSnapshotScenes {
@@ -26,7 +27,7 @@ enum AgentSnapshotScenes {
     }
 
     static func all() -> [AgentScene] {
-        [casual(), tools(), permission(), slash(), statusLine(), minimal()]
+        [casual(), tools(), permission(), slash(), statusLine(), minimal(), tabs()]
     }
 
     private static func casual() -> AgentScene {
@@ -87,6 +88,22 @@ enum AgentSnapshotScenes {
     private static func statusLine() -> AgentScene {
         let facts = AgentSnapshotFixtures.facts(controls: true)
         return AgentScene(name: "claude-status-line", size: CGSize(width: 460, height: 150), header: AgentSnapshotFixtures.header(title: "Claude", status: "Ready", tint: Theme.up, sessions: true), items: [], draft: "Compare AAPL with SPY", status: AgentSnapshotFixtures.statusLine(facts, attach: true))
+    }
+
+    private static func tabs() -> AgentScene {
+        let facts = AgentSnapshotFixtures.facts(controls: true)
+        let items = AgentSnapshotFixtures.transcript { transcript in
+            transcript.appendUser("Compare AAPL with SPY over the last month")
+            transcript.apply(AgentSnapshotFixtures.chunk("AAPL gained 4.1% against 2.3% for SPY, with a sharper pullback in the second week."))
+        }
+        let titles = ["Compare AAPL with SPY over the last month", "BTC weekly levels", "New session"]
+        let entries = titles.map { TabStripItem(id: UUID(), title: $0) }
+        return AgentScene(
+            name: "claude-tabs", size: CGSize(width: 520, height: 260),
+            header: AgentSnapshotFixtures.header(title: titles[0], status: "Ready", tint: Theme.up, sessions: true),
+            items: items, status: AgentSnapshotFixtures.statusLine(facts),
+            tabs: TabStripModel(items: entries, selected: entries[0].id)
+        )
     }
 
     private static func minimal() -> AgentScene {

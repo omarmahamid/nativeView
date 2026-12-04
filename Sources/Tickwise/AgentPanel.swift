@@ -7,6 +7,8 @@ struct AgentPanel: View {
     var body: some View {
         let session = model.agent.session
         VStack(spacing: 0) {
+            AgentTabs()
+            Divider()
             AgentHeader()
             Divider()
             switch session.phase {
@@ -25,6 +27,7 @@ struct AgentPanel: View {
             }
         }
         .background(.background)
+        .task(id: model.agent.tabs.selected) { model.agent.connectSelectedIfNeeded() }
     }
 }
 
@@ -40,13 +43,11 @@ struct AgentHeader: View {
                 tint: Self.tint(session.phase),
                 sessions: session.capabilities.canReopenSessions ? session.facts.history : nil,
                 currentSessionID: session.sessionID,
-                canNew: session.phase != .stopped,
                 canStop: session.phase == .running,
-                canOpen: session.phase == .ready
+                canOpen: session.phase == .ready || session.phase == .running
             ),
             actions: HeaderActions(
-                open: { session.open($0) },
-                newSession: { session.newSession() },
+                open: { model.agent.open($0) },
                 stop: { model.agent.cancelTurn() }
             )
         )

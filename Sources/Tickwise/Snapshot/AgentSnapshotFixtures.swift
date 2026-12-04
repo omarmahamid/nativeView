@@ -63,7 +63,6 @@ enum AgentSnapshotFixtures {
             tint: tint,
             sessions: sessions ? [SessionSummary(sessionId: "a", cwd: "/w", title: "Review AAPL")] : nil,
             currentSessionID: nil,
-            canNew: true,
             canStop: status == "Working",
             canOpen: true
         )

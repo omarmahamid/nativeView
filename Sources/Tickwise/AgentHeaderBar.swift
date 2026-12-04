@@ -7,14 +7,12 @@ struct HeaderModel {
     var tint: Color
     var sessions: [SessionSummary]?
     var currentSessionID: String?
-    var canNew: Bool
     var canStop: Bool
     var canOpen: Bool
 }
 
 struct HeaderActions {
     var open: (SessionSummary) -> Void = { _ in }
-    var newSession: () -> Void = {}
     var stop: () -> Void = {}
 }
 
@@ -34,9 +32,6 @@ struct AgentHeaderBar: View {
             }
             Spacer(minLength: 8)
             if let sessions = model.sessions { sessionsMenu(sessions) }
-            Button("New Session", action: actions.newSession)
-                .disabled(!model.canNew)
-                .help("Start an empty conversation")
             Button("Stop", action: actions.stop)
                 .disabled(!model.canStop)
                 .help("Stop the current response")
