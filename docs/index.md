@@ -1,5 +1,5 @@
 ---
-title: Tickwise
+title: Mac charts with Claude beside them
 hide:
   - navigation
   - toc
